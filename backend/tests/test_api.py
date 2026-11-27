@@ -1,0 +1,125 @@
+"""Functional tests against the real Supabase DB and a real Gemini key (same ones
+ingestion/.env already has). These make live calls, so they're slow (DB round
+trips + an LLM call on a cache miss) — run with: pytest -s -v
+"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_checklist_happy_path():
+    resp = client.get("/checklist/hec_attestation")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["portal"] == "hec_attestation"
+    assert len(data["items"]) > 0
+    assert all({"id", "label", "required"} <= item.keys() for item in data["items"])
+
+
+def test_checklist_unknown_portal_404():
+    resp = client.get("/checklist/does_not_exist")
+    assert resp.status_code == 404
+
+
+def test_rules_returns_the_real_approved_rules():
+    # rules/approved_rules.json is a single-portal {"portal": ..., "rules": [...]} object
+    # (the rule compiler's actual output shape) -- this must come back non-empty, not just
+    # "a list" (an earlier version of get_rules silently returned [] for this exact shape).
+    resp = client.get("/rules/hec_attestation")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["portal"] == "hec_attestation"
+    assert isinstance(data["rules"], list)
+    assert len(data["rules"]) > 0
+    assert all({"field", "type", "value"} <= r.keys() for r in data["rules"])
+
+
+def test_rules_unknown_portal_returns_empty():
+    resp = client.get("/rules/does_not_exist")
+    assert resp.status_code == 200
+    assert resp.json()["rules"] == []
+
+
+def test_email_checklist_without_smtp_config_returns_sent_false():
+    resp = client.post("/email-checklist", json={"portal": "hec_attestation", "email": "test@example.com"})
+    assert resp.status_code == 200
+    data = resp.json()
+    # Only asserts the no-crash, no-config path; a configured SMTP_* env would flip this to True.
+    if not data["sent"]:
+        assert data["error"] is not None
+
+
+def test_explain_not_documented_field():
+    resp = client.post(
+        "/explain",
+        json={
+            "portal": "hec_attestation",
+            "lang": "en",
+            "fields": [{"label": "Is a Middle Name required and what format should it be in?", "section": "Personal Info"}],
+        },
+    )
+    assert resp.status_code == 200
+    result = resp.json()["results"][0]
+    assert result["status"] == "Not documented"
+    assert result["citations"] == []
+
+
+def test_explain_supported_field_then_cache_hit():
+    import os
+
+    import psycopg
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).resolve().parent.parent.parent / "ingestion" / ".env")
+    payload = {
+        "portal": "hec_attestation",
+        "lang": "en",
+        "fields": [{"label": "What is the maximum size for the profile picture?", "section": "Personal Info"}],
+    }
+    # explain_cache is a real, persistent Supabase table (not reset between test runs), so
+    # clear this exact row first -- otherwise a prior run's cache entry makes "first" a hit too.
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "DELETE FROM explain_cache WHERE portal = %s AND field_label = %s AND lang = %s",
+                (payload["portal"], payload["fields"][0]["label"], payload["lang"]),
+            )
+        conn.commit()
+
+    first = client.post("/explain", json=payload)
+    assert first.status_code == 200
+    first_result = first.json()["results"][0]
+    assert first_result["status"] == "Supported"
+    assert len(first_result["citations"]) > 0
+    assert first_result["cached"] is False
+
+    second = client.post("/explain", json=payload)
+    assert second.status_code == 200
+    second_result = second.json()["results"][0]
+    assert second_result["cached"] is True
+    assert second_result["explanation"] == first_result["explanation"]
+    # The point of caching: a hit should be far faster than the original LLM call.
+    assert second_result["latency_ms"] < first_result["latency_ms"]
+
+
+def test_explain_urdu_language():
+    resp = client.post(
+        "/explain",
+        json={
+            "portal": "hec_attestation",
+            "lang": "ur",
+            "fields": [{"label": "What is the maximum size for the profile picture?", "section": "Personal Info"}],
+        },
+    )
+    assert resp.status_code == 200
+    result = resp.json()["results"][0]
+    assert result["status"] == "Supported"
+    assert result["explanation"] is not None
