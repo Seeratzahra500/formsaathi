@@ -16,33 +16,44 @@ to reproduce the "before" numbers if needed.
 
 The prompt fix (group 2 below) eliminated every hallucination on the Not-documented
 set without needing any threshold or retrieval change. The two remaining misses
-(group 1) are both false negatives — the writer says "Not documented" when a source
-does cover the field — the safe failure direction for a tool that must never invent
-a citation.
+(groups 1a, 1b) are both false negatives — the writer says "Not documented" when a
+source does cover the field — the safe failure direction for a tool that must never
+invent a citation, and only one of the two (1a) is a real, reproducible gap.
 
 ## Failures, grouped by cause
 
-### 1. Retrieval recall gap on 2 paraphrased questions (q07, q10 — both runs)
+### 1a. Genuine retrieval recall gap (q10)
+
+`q10` ("What degree is required before I can add a PGD degree for attestation?") has
+one correct source chunk, `hec_detail_of_degree_manual:p2:120`, confirmed present in
+the corpus — but direct inspection of `vector_search`'s top 5 for this exact phrasing
+shows the correct chunk does not appear at all (top hit is a different, unrelated
+chunk at 0.87). `q10` is also a confirmed miss in `evaluate_retrieval.py`'s own
+vector and hybrid results, not just here, so this is a genuine `multilingual-e5-small`
+embedding-similarity gap for this phrasing, independent of the explanation writer.
+The confidence gate itself is not the cause: the top vector score (0.87) is well
+above `CONFIDENCE_THRESHOLD = 0.75` — the gate passes, the LLM is called, and it
+correctly reports "Not documented" given the (wrong) chunks it was handed.
+
+**Planned fix (not yet applied):** increase retrieval k from 5 to 8-10, and/or add
+this phrasing to the classifier/label-matcher's training data as a hard example so
+the team notices if a bigger embedding model (e.g. multilingual-e5-base, once a
+reliable download is available) closes the gap.
+
+### 1b. LLM sampling variance, not a retrieval or prompt bug (q07)
 
 `q07` ("What button do I click after entering my Registration or Roll Number to add
-my education?") and `q10` ("What degree is required before I can add a PGD degree
-for attestation?") each have one correct source chunk (`hec_education_manual:p4:115`
-and `hec_detail_of_degree_manual:p2:120`), confirmed present in the corpus and
-confirmed as a miss in `evaluate_retrieval.py`'s own vector/hybrid results, not just
-here — so this is a genuine `multilingual-e5-small` embedding-similarity gap for these
-phrasings, not a confidence-gate or prompt problem.
-
-Initial diagnosis (v1) wrongly blamed `CONFIDENCE_THRESHOLD`: direct inspection showed
-the top vector score for both queries was 0.86+, well above the 0.75 gate, so the gate
-was never the cause. The actual gap is that vector search doesn't rank the correct
-chunk in its top 5 for either phrasing, while it does for the near-identical questions
-in the 60-question retrieval test set that use closer-to-source wording.
-
-**Planned fix (not yet applied):** increase retrieval k from 5 to 8-10 specifically
-for the confidence-gate vector search (cheap, no model change), and/or add these two
-phrasings to the classifier/label-matcher's training data as hard negatives/positives
-so the team notices if a bigger embedding model (e.g. multilingual-e5-base, once a
-reliable download is available) closes the gap.
+my education?") looked at first like the same kind of failure, but checking directly
+showed the correct chunk (`hec_education_manual:p4:115`, which explicitly says "Click
+Add Education button") is retrieved as the **top** result (score 0.8843) and was never
+a retrieval miss in `evaluate_retrieval.py` either. Re-running `explain_field` on this
+exact question outside the suite returned "Supported" with the correct citation on the
+very next call — so the one miss in the full-suite run was the LLM occasionally
+answering "Not documented" on a single sampling, not a reproducible defect. Worth
+noting as a measured failure rate (roughly 1/48 ≈ 2% in this run) rather than a bug to
+fix in code; a second automatic retry (already present for a *failed* call, see group 4)
+could be extended to also retry once on an unexpected "Not documented" when the
+confidence gate was confidently passed, if this recurs in later runs.
 
 ### 2. [FIXED] Hallucination on dropdown/validation questions with weak evidence
 
