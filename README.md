@@ -22,16 +22,32 @@ and citation for the focused field. It never fills in or submits the form.
 - [x] Repository scaffold
 - [x] Source download and hashes (14 sources: the 4 original HEC pages, 9 section manuals in `manuals and docs/`, and the field-scan ground truth)
 - [x] Extraction and chunking (169 chunks; OCR kicked in automatically on 2 screenshot-heavy manual pages)
-- [x] Keyword (BM25-style) search over `form_chunks`, working now (`ingestion/search.py`)
-- [ ] Embeddings into pgvector (in progress — see note below)
+- [x] Keyword (BM25-style) search over `form_chunks` (`ingestion/search.py`)
+- [x] Embeddings into pgvector (`intfloat/multilingual-e5-small`, 111 chunks)
 - [x] Retrieval test set (38 hand-labelled questions, `evaluation/retrieval_test_set.json`; target 60+)
 - [x] Retrieval evaluation harness (`evaluation/evaluate_retrieval.py`: Recall@3/5, MRR, nDCG@5)
 - [ ] Field records and coverage matrix
+- [ ] Explanation writer (RAG answer generation with citations)
 
 Embedding model: `intfloat/multilingual-e5-small` (not BGE-M3 as originally planned — BGE-M3's
 2.2GB download stalled repeatedly on this network; e5-small is smaller and still multilingual
 English/Urdu). `ingest.py index-text` loads chunks without embeddings so keyword search works
 immediately; `ingest.py embed` adds the vector column once the model is downloaded.
+
+### Retrieval evaluation results (seed 38-question test set)
+
+| method | recall@3 | recall@5 | MRR | nDCG@5 | median latency |
+|---|---|---|---|---|---|
+| keyword (BM25-style) | 0.29 | 0.29 | 0.27 | 0.26 | 1.1s |
+| vector only | 0.84 | 0.87 | 0.73 | 0.75 | 2.1s |
+| hybrid (RRF) | 0.79 | 0.89 | 0.72 | 0.75 | 3.2s |
+
+Keyword-only search misses most questions whose wording doesn't literally match the source
+text (e.g. "maximum size" vs. the manual's "size limit") — exactly the gap semantic/hybrid
+search is meant to close, and a clean baseline-comparison story for rubric D3. Latency numbers
+here are inflated by this network's unusually high DB round-trip time tonight (5-8s/query);
+re-measure once on a normal connection before reporting in the final submission. Full per-query
+results: `evaluation/retrieval_results.json`.
 
 ## Setup (ingestion)
 

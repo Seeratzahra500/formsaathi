@@ -16,8 +16,26 @@ RRF_K = 60  # standard reciprocal-rank-fusion constant
 
 
 def get_connection() -> psycopg.Connection:
+    from pgvector.psycopg import register_vector
+
     load_dotenv(ROOT / ".env")
-    return psycopg.connect(os.environ["DATABASE_URL"])
+    conn = psycopg.connect(os.environ["DATABASE_URL"])
+    register_vector(conn)
+    return conn
+
+
+_embed_model = None
+
+
+def _get_embed_model():
+    global _embed_model
+    if _embed_model is None:
+        from sentence_transformers import SentenceTransformer
+
+        from ingest import EMBED_MODEL
+
+        _embed_model = SentenceTransformer(EMBED_MODEL)
+    return _embed_model
 
 
 def keyword_search(conn, query: str, k: int = 5, portal: str | None = None) -> list[dict]:
@@ -60,11 +78,7 @@ def vector_search(conn, query_embedding, k: int = 5, portal: str | None = None) 
 
 def embed_query(text: str):
     """Embed a query string with the same model/prefix convention used at ingest time."""
-    from sentence_transformers import SentenceTransformer
-
-    from ingest import EMBED_MODEL
-
-    model = SentenceTransformer(EMBED_MODEL)
+    model = _get_embed_model()
     return model.encode([f"query: {text}"], normalize_embeddings=True)[0]
 
 
