@@ -1,0 +1,24 @@
+{
+  "_readme": "Ground truth for evaluating the manual-to-rules compiler (rubric D1/D3: a labelled set kept separate from compiler prompts). Every rule below is read directly from the ingested source text — see 'source' for the exact chunk_id. This file doubles as rules/approved_rules.json (the human-approval step, simulated: a human read the sources and wrote these by hand, which is the strongest form of approval available without a review UI).",
+  "rules": [
+    {"field": "profile_picture", "type": "length", "value": {"unit": "MB", "max": 15}, "source": "hec_profile_manual:p1:100"},
+    {"field": "profile_picture", "type": "allowed_values", "value": ["PNG", "JPG"], "source": "hec_profile_manual:p1:100"},
+    {"field": "first_name", "type": "required", "value": true, "source": "hec_profile_manual:p1:100"},
+    {"field": "last_name", "type": "required", "value": true, "source": "hec_profile_manual:p1:100"},
+    {"field": "date_of_birth", "type": "required", "value": true, "source": "hec_profile_manual:p1:100"},
+    {"field": "father_name", "type": "required", "value": true, "source": "hec_profile_manual:p1:100"},
+    {"field": "passport_number", "type": "pattern", "value": "^[0-9]+$", "source": "hec_faqs:p1:87"},
+    {"field": "cnic", "type": "conditional_required", "value": {"if_field": "nationality", "if_value": "Pakistani", "then_required": "cnic"}, "source": "hec_faqs:p1:87"},
+    {"field": "education_system", "type": "allowed_values", "value": ["Semester", "Annual"], "source": "hec_equivalence_details_manual:p1:139"},
+    {"field": "mode_of_attestation", "type": "allowed_values", "value": ["Attestation Through Courier", "Normal", "Urgent"], "source": "hec_attestation_details_manual:p1:127"},
+    {"field": "document_counts", "type": "pattern", "value": "^[0-9]+$", "source": "hec_attestation_details_manual:p2:131"},
+    {"field": "duplicate_degree_flag", "type": "conditional_required", "value": {"if_field": "duplicate_degree_flag", "if_value": "YES", "then_required": "original_degree_document_count"}, "source": "hec_attestation_details_manual:p4:133"},
+    {"field": "legacy_stamp_number", "type": "date_range", "value": {"min": "2009-04-01", "max": "2017-05-29"}, "source": "hec_attestation_details_manual:p5:134"},
+    {"field": "qualification_level", "type": "conditional_required", "value": {"if_field": "qualification_level", "if_value": "PGD", "then_required": "prior_degree_bachelor_14_years"}, "source": "hec_detail_of_degree_manual:p2:120"},
+    {"field": "qualification_level", "type": "conditional_required", "value": {"if_field": "qualification_level", "if_value": "Doctorate", "then_required": "prior_degree_mphil_or_master_18_years"}, "source": "hec_detail_of_degree_manual:p2:120"},
+    {"field": "qualification_level", "type": "conditional_required", "value": {"if_field": "qualification_level", "if_value": "MS leading to PhD", "then_required": "prior_degree_bachelor_or_master_16_years"}, "source": "hec_detail_of_degree_manual:p2:120"},
+    {"field": "degree_start_date", "type": "required", "value": true, "source": "hec_education_manual:p2:113"},
+    {"field": "degree_end_date", "type": "required", "value": true, "source": "hec_education_manual:p2:113"},
+    {"field": "name_on_degree", "type": "required", "value": true, "source": "hec_education_manual:p2:113"}
+  ]
+}

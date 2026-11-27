@@ -1,0 +1,304 @@
+{
+  "n": 33,
+  "pass_rate": 1.0,
+  "results": [
+    {
+      "id": "t01",
+      "field": "profile_picture",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t02",
+      "field": "profile_picture",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[length] size 20MB outside allowed range"
+      ]
+    },
+    {
+      "id": "t03",
+      "field": "profile_picture",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[allowed_values] 'PDF' not in ['PNG', 'JPG']"
+      ]
+    },
+    {
+      "id": "t04",
+      "field": "profile_picture",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t05",
+      "field": "first_name",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t06",
+      "field": "first_name",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[required] value is empty"
+      ]
+    },
+    {
+      "id": "t07",
+      "field": "last_name",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[required] value is empty"
+      ]
+    },
+    {
+      "id": "t08",
+      "field": "date_of_birth",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t09",
+      "field": "date_of_birth",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[required] value is empty"
+      ]
+    },
+    {
+      "id": "t10",
+      "field": "father_name",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[required] value is empty"
+      ]
+    },
+    {
+      "id": "t11",
+      "field": "passport_number",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t12",
+      "field": "passport_number",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[pattern] does not match pattern '^[0-9]+$'"
+      ]
+    },
+    {
+      "id": "t13",
+      "field": "cnic",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t14",
+      "field": "cnic",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[conditional_required] cnic is required when nationality = Pakistani"
+      ]
+    },
+    {
+      "id": "t15",
+      "field": "cnic",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t16",
+      "field": "education_system",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t17",
+      "field": "education_system",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[allowed_values] 'Trimester' not in ['Semester', 'Annual']"
+      ]
+    },
+    {
+      "id": "t18",
+      "field": "mode_of_attestation",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t19",
+      "field": "mode_of_attestation",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[allowed_values] 'Express' not in ['Attestation Through Courier', 'Normal', 'Urgent']"
+      ]
+    },
+    {
+      "id": "t20",
+      "field": "document_counts",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t21",
+      "field": "document_counts",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[pattern] does not match pattern '^[0-9]+$'"
+      ]
+    },
+    {
+      "id": "t22",
+      "field": "duplicate_degree_flag",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t23",
+      "field": "duplicate_degree_flag",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[conditional_required] original_degree_document_count is required when duplicate_degree_flag = YES"
+      ]
+    },
+    {
+      "id": "t24",
+      "field": "duplicate_degree_flag",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t25",
+      "field": "legacy_stamp_number",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t26",
+      "field": "legacy_stamp_number",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[date_range] date outside 2009-04-01..2017-05-29"
+      ]
+    },
+    {
+      "id": "t27",
+      "field": "qualification_level",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t28",
+      "field": "qualification_level",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[conditional_required] prior_degree_bachelor_14_years is required when qualification_level = PGD"
+      ]
+    },
+    {
+      "id": "t29",
+      "field": "degree_start_date",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t30",
+      "field": "degree_start_date",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[required] value is empty"
+      ]
+    },
+    {
+      "id": "t31",
+      "field": "degree_end_date",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[required] value is empty"
+      ]
+    },
+    {
+      "id": "t32",
+      "field": "name_on_degree",
+      "ok": true,
+      "passed": true,
+      "expected": true,
+      "failures": []
+    },
+    {
+      "id": "t33",
+      "field": "name_on_degree",
+      "ok": true,
+      "passed": false,
+      "expected": false,
+      "failures": [
+        "[required] value is empty"
+      ]
+    }
+  ]
+}

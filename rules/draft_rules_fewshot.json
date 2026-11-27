@@ -1,0 +1,147 @@
+{
+  "_readme": "Few-shot compiler output, draft/unreviewed.",
+  "rules": [
+    {
+      "field": "profile_picture",
+      "type": "required",
+      "value": true,
+      "source": "hec_portal_field_scan:p1:166"
+    },
+    {
+      "field": "profile_picture",
+      "type": "length",
+      "value": {
+        "unit": "MB",
+        "max": 15
+      },
+      "source": "hec_portal_field_scan:p1:168"
+    },
+    {
+      "field": "profile_picture",
+      "type": "allowed_values",
+      "value": [
+        "PNG",
+        "JPG"
+      ],
+      "source": "hec_portal_field_scan:p1:168"
+    },
+    {
+      "field": "first_name",
+      "type": "required",
+      "value": true,
+      "source": "hec_portal_field_scan:p1:168"
+    },
+    {
+      "field": "last_name",
+      "type": "required",
+      "value": true,
+      "source": "hec_portal_field_scan:p1:164"
+    },
+    {
+      "field": "date_of_birth",
+      "type": "required",
+      "value": true,
+      "source": "hec_portal_field_scan:p1:168"
+    },
+    {
+      "field": "father_name",
+      "type": "required",
+      "value": true,
+      "source": "hec_portal_field_scan:p1:164"
+    },
+    {
+      "field": "passport_number",
+      "type": "pattern",
+      "value": "^[0-9]+$",
+      "source": "hec_faqs:p1:87"
+    },
+    {
+      "field": "cnic",
+      "type": "required",
+      "value": true,
+      "source": "hec_manual:p4:10"
+    },
+    {
+      "field": "cnic",
+      "type": "pattern",
+      "value": "^[0-9]+$",
+      "source": "hec_manual:p4:10"
+    },
+    {
+      "field": "education_system",
+      "type": "allowed_values",
+      "value": [
+        "Semester",
+        "Annual"
+      ],
+      "source": "hec_equivalence_details_manual:p1:139"
+    },
+    {
+      "field": "mode_of_attestation",
+      "type": "allowed_values",
+      "value": [
+        "Attestation Through Courier",
+        "Normal",
+        "Self Submission",
+        "Apply Through Authorized Person"
+      ],
+      "source": "hec_attestation_details_manual:p1:127;hec_attestation_details_manual:p2:129;hec_application_scheduling_manual:p2:144"
+    },
+    {
+      "field": "regional_center",
+      "type": "conditional_required",
+      "value": {
+        "if_field": "mode_of_attestation",
+        "if_value": "Normal",
+        "then_required": "true"
+      },
+      "source": "hec_attestation_details_manual:p2:129"
+    },
+    {
+      "field": "authorized_person_details",
+      "type": "conditional_required",
+      "value": {
+        "if_field": "mode_of_attestation",
+        "if_value": "Apply Through Authorized Person",
+        "then_required": "true"
+      },
+      "source": "hec_application_scheduling_manual:p2:144"
+    },
+    {
+      "field": "document_counts",
+      "type": "conditional_required",
+      "value": {
+        "if_field": "original_document_count",
+        "if_value": "0",
+        "then_required": "photocopy_count must be 0"
+      },
+      "source": "hec_attestation_details_manual:p6:136"
+    },
+    {
+      "field": "document_counts",
+      "type": "conditional_required",
+      "value": {
+        "if_field": "original_degree_count",
+        "if_value": "0",
+        "then_required": "original_equivalence_count cannot be greater than 0"
+      },
+      "source": "hec_attestation_details_manual:p6:136"
+    },
+    {
+      "field": "duplicate_degree_flag",
+      "type": "required",
+      "value": true,
+      "source": "hec_attestation_details_manual:p4:133"
+    },
+    {
+      "field": "legacy_stamp_number",
+      "type": "conditional_required",
+      "value": {
+        "if_field": "Attested Before May 28’2017",
+        "if_value": "true",
+        "then_required": "true"
+      },
+      "source": "hec_detail_of_degree_manual:p5:123"
+    }
+  ]
+}
