@@ -1,0 +1,373 @@
+{
+  "_readme": "Explanation-writer test set (rubric D1/D2/D3): 38 questions reused from retrieval_test_set.json (expected_status Supported, expected_citation_candidates = hand-labelled relevant chunk_ids) plus 10 new questions about fields field_records.json marks Not documented, to test the confidence gate and hallucination rate. expected_citation_candidates for a Supported question is the set any correct citation should be drawn from, not a required exact match (the writer may legitimately cite a subset). Run evaluate_explanations.py to score status accuracy, citation precision, and the no-retrieval baseline.",
+  "items": [
+    {
+      "id": "q01",
+      "question": "What is the maximum file size for the profile picture?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_profile_manual:p1:100"
+      ]
+    },
+    {
+      "id": "q02",
+      "question": "Which format should the profile picture be in?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_profile_manual:p1:100"
+      ]
+    },
+    {
+      "id": "q03",
+      "question": "Is the CNIC or passport number editable in Personal Details?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_profile_manual:p1:102"
+      ]
+    },
+    {
+      "id": "q04",
+      "question": "What are the three sections of Education Details?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_education_manual:p1:111"
+      ]
+    },
+    {
+      "id": "q05",
+      "question": "How do I mark my degree as still in progress or incomplete?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_education_manual:p2:113"
+      ]
+    },
+    {
+      "id": "q06",
+      "question": "What do I select for a Pakistani degree in the Degree Awarding Institute Details section?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_education_manual:p3:114",
+        "hec_detail_of_degree_manual:p4:122"
+      ]
+    },
+    {
+      "id": "q07",
+      "question": "What button do I click after entering my Registration or Roll Number to add my education?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_education_manual:p4:115"
+      ]
+    },
+    {
+      "id": "q08",
+      "question": "What happens if I don't answer the pre-attestation questionnaire with YES?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_education_manual:p5:116",
+        "hec_education_manual:p5:117"
+      ]
+    },
+    {
+      "id": "q09",
+      "question": "Do my name and father's name need to match on my CNIC and educational documents?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_education_manual:p5:117"
+      ]
+    },
+    {
+      "id": "q10",
+      "question": "What degree is required before I can add a PGD degree for attestation?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_detail_of_degree_manual:p2:120"
+      ]
+    },
+    {
+      "id": "q11",
+      "question": "What degree do I need to have completed before adding a Doctorate degree?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_detail_of_degree_manual:p2:120"
+      ]
+    },
+    {
+      "id": "q12",
+      "question": "What are the three modes of attestation I can choose from?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_attestation_details_manual:p1:127"
+      ]
+    },
+    {
+      "id": "q13",
+      "question": "What happens if I apply for attestation from outside Pakistan?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_attestation_details_manual:p1:128"
+      ]
+    },
+    {
+      "id": "q14",
+      "question": "How much extra does Urgent attestation cost compared to Normal?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_attestation_details_manual:p2:131"
+      ]
+    },
+    {
+      "id": "q15",
+      "question": "What is the total fee for Urgent attestation?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_attestation_details_manual:p3:132"
+      ]
+    },
+    {
+      "id": "q16",
+      "question": "How do I apply for attestation of a duplicate degree?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_attestation_details_manual:p4:133"
+      ]
+    },
+    {
+      "id": "q17",
+      "question": "Who counts as a 'Legacy User' for attestation purposes?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_attestation_details_manual:p5:134"
+      ]
+    },
+    {
+      "id": "q18",
+      "question": "What should I do if my original degree stamp number is invalid?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_attestation_details_manual:p5:135"
+      ]
+    },
+    {
+      "id": "q19",
+      "question": "What two education systems can I choose for the Equivalence form?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_equivalence_details_manual:p1:139"
+      ]
+    },
+    {
+      "id": "q20",
+      "question": "What does a red cross mean next to a document in Document Upload?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_document_upload_manual:p1:141"
+      ]
+    },
+    {
+      "id": "q21",
+      "question": "When does the Upload Additional Documents task appear?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_upload_additional_document_manual:p1:142"
+      ]
+    },
+    {
+      "id": "q22",
+      "question": "When does the Application Scheduling task appear?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_application_scheduling_manual:p1:143"
+      ]
+    },
+    {
+      "id": "q23",
+      "question": "What are my two options for submitting documents at the regional center?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_application_scheduling_manual:p2:144"
+      ]
+    },
+    {
+      "id": "q24",
+      "question": "What does a yellow date mean on the appointment calendar?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_application_scheduling_manual:p3:146"
+      ]
+    },
+    {
+      "id": "q25",
+      "question": "Can I change my appointment after I have submitted it?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_application_scheduling_manual:p4:147"
+      ]
+    },
+    {
+      "id": "q26",
+      "question": "What three options can I use to recover my password?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_forgot_password_manual:p1:157"
+      ]
+    },
+    {
+      "id": "q27",
+      "question": "How long do I have to wait before resending the password verification code?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_forgot_password_manual:p2:158",
+        "hec_forgot_password_manual:p3:159"
+      ]
+    },
+    {
+      "id": "q28",
+      "question": "Is the Date of Birth field required on the Personal Details form?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_portal_field_scan:p1:164"
+      ]
+    },
+    {
+      "id": "q29",
+      "question": "Is Middle Name a required field?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_portal_field_scan:p1:163",
+        "hec_portal_field_scan:p1:164"
+      ]
+    },
+    {
+      "id": "q30",
+      "question": "What are the options for Marital Status on the Personal Details form?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_portal_field_scan:p1:163"
+      ]
+    },
+    {
+      "id": "q31",
+      "question": "What should I do if I forgot both my HEC account password and my email password?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_faqs:p1:70"
+      ]
+    },
+    {
+      "id": "q32",
+      "question": "Which HEC Regional Centers provide complete attestation services?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_faqs:p1:71"
+      ]
+    },
+    {
+      "id": "q33",
+      "question": "What should I do if my degree's program name isn't in the dropdown list?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_faqs:p1:74"
+      ]
+    },
+    {
+      "id": "q34",
+      "question": "Can I get a duplicate degree attested if I lost my original?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_faqs:p1:76"
+      ]
+    },
+    {
+      "id": "q35",
+      "question": "Does HEC attest laminated degrees or transcripts?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_faqs:p1:81"
+      ]
+    },
+    {
+      "id": "q36",
+      "question": "Do I have to come in person to get my degree attested?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_faqs:p1:83"
+      ]
+    },
+    {
+      "id": "q37",
+      "question": "How should I enter my passport number in the online application?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_faqs:p1:87"
+      ]
+    },
+    {
+      "id": "q38",
+      "question": "Can my documents be attested if my name is different on my CNIC after marriage?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_faqs:p1:91"
+      ]
+    },
+    {
+      "id": "nd01",
+      "question": "Is a Middle Name required and what format should it be in?",
+      "expected_status": "Not documented",
+      "expected_citation_candidates": []
+    },
+    {
+      "id": "nd02",
+      "question": "What validation rules apply to the Father Name field?",
+      "expected_status": "Not documented",
+      "expected_citation_candidates": []
+    },
+    {
+      "id": "nd03",
+      "question": "What are the valid options for the Country dropdown in Mailing Address?",
+      "expected_status": "Not documented",
+      "expected_citation_candidates": []
+    },
+    {
+      "id": "nd04",
+      "question": "How is the City field in Mailing Address populated or validated?",
+      "expected_status": "Not documented",
+      "expected_citation_candidates": []
+    },
+    {
+      "id": "nd05",
+      "question": "What are the valid options for District in the Mailing Address section?",
+      "expected_status": "Not documented",
+      "expected_citation_candidates": []
+    },
+    {
+      "id": "nd06",
+      "question": "Is the Postal Code field required in Mailing Address?",
+      "expected_status": "Not documented",
+      "expected_citation_candidates": []
+    },
+    {
+      "id": "nd07",
+      "question": "What are the options for Degree Obtained By?",
+      "expected_status": "Not documented",
+      "expected_citation_candidates": []
+    },
+    {
+      "id": "nd08",
+      "question": "What format should the Address textarea follow?",
+      "expected_status": "Not documented",
+      "expected_citation_candidates": []
+    },
+    {
+      "id": "nd09",
+      "question": "What are the options available for the Discipline dropdown?",
+      "expected_status": "Not documented",
+      "expected_citation_candidates": []
+    },
+    {
+      "id": "nd10",
+      "question": "What validation applies to the Majors field?",
+      "expected_status": "Not documented",
+      "expected_citation_candidates": []
+    }
+  ]
+}
