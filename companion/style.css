@@ -1,0 +1,74 @@
+/* Shared palette with evaluation/dashboard.html for visual consistency */
+:root {
+  --bg: #0f1419; --panel: #161c24; --border: #262f3a; --text: #e6edf3;
+  --muted: #8b98a5; --accent: #4f9cf9; --good: #3fb950; --warn: #d29922; --bad: #f85149;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 0; background: var(--bg); color: var(--text);
+  font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.5;
+}
+header {
+  padding: 1.5rem 2.5rem 0; border-bottom: 1px solid var(--border); margin-bottom: 0;
+}
+header h1 { font-size: 1.5rem; margin: 0 0 0.1rem; }
+header .subtitle { color: var(--muted); margin: 0 0 1.2rem; font-size: 0.92rem; }
+nav { display: flex; gap: 0.3rem; }
+nav button {
+  background: none; border: none; color: var(--muted); padding: 0.7rem 1.1rem;
+  font-size: 0.92rem; cursor: pointer; border-bottom: 2px solid transparent;
+}
+nav button.active { color: var(--text); border-bottom-color: var(--accent); }
+nav button:hover { color: var(--text); }
+main { padding: 2rem 2.5rem; max-width: 980px; }
+.view { display: none; }
+.view.active { display: block; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 1.2rem 1.4rem; margin-bottom: 1.2rem;
+}
+.row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+select, input[type="text"] {
+  background: var(--bg); border: 1px solid var(--border); color: var(--text);
+  padding: 0.55rem 0.7rem; border-radius: 6px; font-size: 0.92rem;
+}
+select { flex: 1; min-width: 220px; }
+input[type="text"] { flex: 2; min-width: 260px; }
+button.primary {
+  background: var(--accent); border: none; color: #04101f; font-weight: 600;
+  padding: 0.55rem 1.2rem; border-radius: 6px; cursor: pointer; font-size: 0.92rem;
+}
+button.primary:hover { opacity: 0.9; }
+button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.badge {
+  display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 600;
+}
+.badge.live { background: rgba(63,185,80,0.15); color: var(--good); }
+.badge.cached { background: rgba(79,156,249,0.15); color: var(--accent); }
+.badge.static { background: rgba(210,153,34,0.15); color: var(--warn); }
+.badge.supported { background: rgba(63,185,80,0.15); color: var(--good); }
+.badge.partly { background: rgba(210,153,34,0.15); color: var(--warn); }
+.badge.not-documented { background: rgba(248,81,73,0.15); color: var(--bad); }
+.result-explanation { font-size: 1.02rem; margin: 0.8rem 0 0.4rem; }
+.result-meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.6rem; }
+.citations { margin-top: 0.6rem; }
+.citation-chip {
+  display: inline-block; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 6px; padding: 0.35rem 0.6rem; margin: 0.2rem 0.3rem 0 0;
+  font-size: 0.8rem; color: var(--muted); max-width: 100%;
+}
+.citation-chip code { color: var(--accent); }
+.citation-chip .snippet { display: block; margin-top: 0.2rem; color: var(--text); font-size: 0.78rem; }
+.note { color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; }
+table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 10px; overflow: hidden; }
+th, td { text-align: left; padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+th { color: var(--muted); font-weight: 500; font-size: 0.76rem; text-transform: uppercase; }
+tr:last-child td { border-bottom: none; }
+.filters { margin-bottom: 1rem; }
+.filters select { max-width: 260px; }
+iframe.embedded-dashboard { width: 100%; height: 1400px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+.empty-state { color: var(--muted); padding: 2rem; text-align: center; }
+.lang-toggle { display: flex; gap: 0.4rem; }
+.lang-toggle button { background: var(--bg); border: 1px solid var(--border); color: var(--muted); padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+.lang-toggle button.active { color: var(--text); border-color: var(--accent); }

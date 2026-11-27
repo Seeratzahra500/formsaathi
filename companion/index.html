@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FormSaathi — Companion</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>FormSaathi — Companion</h1>
+  <p class="subtitle">Try the explanation writer without installing the extension, and review the AI evaluation results and compiled rules.</p>
+  <nav>
+    <button data-view="demo" class="active">Demo</button>
+    <button data-view="dashboard">Results dashboard</button>
+    <button data-view="coverage">Field coverage</button>
+    <button data-view="admin">Rules (admin)</button>
+  </nav>
+</header>
+
+<main>
+
+  <section id="view-demo" class="view active">
+    <div class="card">
+      <label class="result-meta" for="backend-url">Backend URL (defaults to localhost:8000; change if yours runs elsewhere)</label>
+      <div class="row" style="margin-top:0.4rem;">
+        <input type="text" id="backend-url" placeholder="http://localhost:8000">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <select id="question-picker"></select>
+      </div>
+      <div class="row" style="margin-top:0.6rem;">
+        <input type="text" id="question-text" placeholder="...or type your own question about a HEC form field">
+        <div class="lang-toggle">
+          <button data-lang="en" class="active">EN</button>
+          <button data-lang="ur">UR</button>
+        </div>
+        <button class="primary" id="ask-btn">Ask</button>
+      </div>
+    </div>
+
+    <div class="card" id="result-box">
+      <div class="empty-state">Pick a sample question or type your own, then click Ask.</div>
+    </div>
+
+    <p class="note">
+      If a backend is running at the URL above, this calls <code>POST /explain</code> live (see <code>CONTRACT.md</code>).
+      Otherwise it falls back to the last full evaluation run (<code>evaluation/explanation_results.json</code>) for the
+      48 sample questions, so this page is useful even with nothing else running.
+    </p>
+  </section>
+
+  <section id="view-dashboard" class="view">
+    <iframe class="embedded-dashboard" src="../evaluation/dashboard.html" title="Evaluation dashboard"></iframe>
+  </section>
+
+  <section id="view-coverage" class="view">
+    <div class="card filters">
+      <select id="tab-filter"><option value="">All tabs</option></select>
+    </div>
+    <div id="coverage-table"></div>
+  </section>
+
+  <section id="view-admin" class="view">
+    <div class="card" id="rules-admin">
+      <div class="empty-state">Loading…</div>
+    </div>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
