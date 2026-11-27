@@ -15,6 +15,29 @@ from app.main import app
 client = TestClient(app)
 
 
+def test_match_field_exact():
+    resp = client.post("/match-field", json={"label": "Profile Picture"})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data == {"field_id": "profile_picture", "confidence": 1.0, "method": "exact"}
+
+
+def test_match_field_embedding_paraphrase():
+    resp = client.post("/match-field", json={"label": "Upload your photo"})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["field_id"] == "profile_picture"
+    assert data["method"] == "embedding"
+
+
+def test_match_field_unknown_for_out_of_scope_label():
+    resp = client.post("/match-field", json={"label": "Preferred language"})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["field_id"] is None
+    assert data["method"] == "unknown"
+
+
 def test_checklist_happy_path():
     resp = client.get("/checklist/hec_attestation")
     assert resp.status_code == 200

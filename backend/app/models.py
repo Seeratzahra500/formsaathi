@@ -59,3 +59,13 @@ class EmailChecklistRequest(BaseModel):
 class EmailChecklistResponse(BaseModel):
     sent: bool
     error: str | None = None
+
+
+class MatchFieldRequest(BaseModel):
+    label: str
+
+
+class MatchFieldResponse(BaseModel):
+    field_id: str | None
+    confidence: float
+    method: Literal["exact", "embedding", "unknown"]

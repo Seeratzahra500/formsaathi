@@ -465,21 +465,40 @@
     }
   }
 
-  function rulesForLabel(label) {
-    const normalized = label.toLowerCase().replace(/\s+/g, "_");
-    return approvedRules.filter((r) => r.field === normalized || r.field === label);
+  const fieldIdCache = new Map(); // label -> field_id|null, so repeated labels don't re-hit the backend
+
+  /** Resolves a page label to the field_id its approved rules are keyed by (CONTRACT.md's
+   * /match-field). A raw label like "Profile Picture" essentially never equals a rule's
+   * field key ("profile_picture") except by coincidence, which plain string comparison
+   * relied on before this existed. */
+  async function fieldIdForLabel(label) {
+    if (fieldIdCache.has(label)) return fieldIdCache.get(label);
+    const response = await sendToBackground({ type: "FS_MATCH_FIELD", backendUrl, label });
+    const fieldId = response.ok ? response.data.field_id : null;
+    fieldIdCache.set(label, fieldId);
+    return fieldId;
   }
 
-  function runPreSubmitReview() {
+  async function rulesForLabel(label) {
+    const fieldId = await fieldIdForLabel(label);
+    if (!fieldId) return [];
+    return approvedRules.filter((r) => r.field === fieldId);
+  }
+
+  async function runPreSubmitReview() {
     const issues = [];
-    trackedFields.forEach((info) => {
-      if (!(info.element instanceof HTMLInputElement) && !(info.element instanceof HTMLTextAreaElement)) return;
-      const rules = rulesForLabel(info.label);
-      for (const rule of rules) {
-        const error = runRule(rule, info.element.value);
-        if (error) issues.push(`${info.label}: ${error}`);
-      }
-    });
+    const candidates = Array.from(trackedFields.values()).filter(
+      (info) => info.element instanceof HTMLInputElement || info.element instanceof HTMLTextAreaElement
+    );
+    await Promise.all(
+      candidates.map(async (info) => {
+        const rules = await rulesForLabel(info.label);
+        for (const rule of rules) {
+          const error = runRule(rule, info.element.value);
+          if (error) issues.push(`${info.label}: ${error}`);
+        }
+      })
+    );
     const panel = ensurePanel();
     panel.classList.add("open");
     const body = panel.querySelector(".fs-panel-body");

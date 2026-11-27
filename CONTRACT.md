@@ -58,6 +58,23 @@ Request: `{"portal": "hec_attestation", "email": "user@example.com"}`. Sends the
 checklist via SMTP; the address is never stored (per the plan's privacy rule).
 Response: `{"sent": true}` or `{"sent": false, "error": "..."}`.
 
+### `POST /match-field`
+Label-to-field matcher (spec 3.4): maps an on-page label to one of the 42 `field_id`s
+in `evaluation/field_records.json`, so the extension can look up which compiled
+rules (keyed by `field_id`) apply to the field the user is on — a raw label (e.g.
+`"Profile Picture"`) will almost never equal a rule's `field` (e.g. `"profile_picture"`)
+by plain string comparison, which is why this exists.
+Request: `{"label": "Upload your photo"}`.
+Response: `{"field_id": "profile_picture", "confidence": 0.91, "method": "embedding"}`
+(`method` is `"exact"`, `"embedding"` or `"unknown"`; `field_id` is `null` when `method`
+is `"unknown"`). No training: exact normalized match first, then
+`multilingual-e5-small` cosine similarity (same model `ingestion/search.py` already
+loads) above `MATCH_THRESHOLD` in `backend/app/matcher.py`. Known limitation: two
+fields share the literal label "Country" (`country`, `degree_country`, different
+tabs) — the matcher has no section/tab context yet, so it returns whichever one
+the embeddings happen to favor; extend `match_label` to accept an optional
+`section` hint before relying on it to disambiguate that pair.
+
 ## Rule format (`rules/`)
 
 One JSON object per rule, matching Tab1's own example exactly:

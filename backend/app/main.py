@@ -12,7 +12,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 
-from . import cache, metrics
+from . import cache, matcher, metrics
 from .checklist import get_checklist
 from .email_util import send_checklist_email
 from .ingestion_path import INGESTION_DIR  # noqa: F401  (import has the sys.path side effect)
@@ -23,6 +23,8 @@ from .models import (
     ExplainRequest,
     ExplainResponse,
     ExplainResult,
+    MatchFieldRequest,
+    MatchFieldResponse,
     Rule,
     RulesResponse,
 )
@@ -156,3 +158,9 @@ def checklist(portal: str) -> ChecklistResponse:
 def email_checklist(request: EmailChecklistRequest) -> EmailChecklistResponse:
     sent, error = send_checklist_email(request.portal, request.email)
     return EmailChecklistResponse(sent=sent, error=error)
+
+
+@app.post("/match-field", response_model=MatchFieldResponse)
+def match_field(request: MatchFieldRequest) -> MatchFieldResponse:
+    result = matcher.match_label(request.label)
+    return MatchFieldResponse(field_id=result.field_id, confidence=result.confidence, method=result.method)

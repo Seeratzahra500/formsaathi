@@ -29,7 +29,12 @@ and citation for the focused field. It never fills in or submits the form.
 - [x] Field records and coverage matrix (42 fields, `evaluation/field_records.json`; 64% supported, 12% partly, 24% not documented from current sources)
 - [x] Explanation writer (RAG answer generation with citations, Urdu, confidence gate) — `ingestion/explain.py`, Gemini (`gemini-3.1-flash-lite`)
 - [x] Explanation evaluation harness + first results (48 questions, `evaluation/evaluate_explanations.py`)
-- [ ] Rule compiler, classifier/label matcher, extension, backend, companion site (other members' scope, see Layout)
+- [x] FastAPI backend (`backend/`): `/explain`, `/rules`, `/checklist`, `/email-checklist`, `/match-field` — 11/11 tests passing against the live DB and Gemini key
+- [x] Manual-to-rules compiler (`rules/`): 19 approved rules, 100% functional test pass rate
+- [x] Label-to-field matcher (`backend/app/matcher.py`): exact-match + `multilingual-e5-small` embedding similarity, no training; 62% accuracy / macro-F1 0.58 on a 50-label test set (`evaluation/matcher_test_set.json`) — see backend/README.md for the honest limitations
+- [x] Chrome extension (`extension/`): field detection, side panel, checks engine — built, not yet verified against the live authenticated HEC form
+- [x] Companion site (`companion/`): static demo + dashboard + coverage/rules browser
+- [x] Full 13-section proposal + AI tool declaration, drafted as a Claude Docs artifact
 
 Embedding model: `intfloat/multilingual-e5-small` (not BGE-M3 as originally planned — BGE-M3's
 2.2GB download stalled repeatedly on this network; e5-small is smaller and still multilingual
