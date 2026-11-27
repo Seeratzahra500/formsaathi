@@ -35,7 +35,7 @@ load_dotenv(ROOT / ".env")
 
 CONFIDENCE_THRESHOLD = 0.75  # cosine similarity on the top hybrid/vector hit; needs calibration against the eval set
 TOP_K = 5
-GEMINI_MODEL = "gemini-2.0-flash"
+GEMINI_MODEL = "gemini-3.1-flash-lite"
 
 
 class Explanation(BaseModel):
@@ -192,6 +192,7 @@ def _not_documented(start: float, retrieved_chunk_ids: list[str]) -> dict:
 if __name__ == "__main__":
     import sys
 
+    sys.stdout.reconfigure(encoding="utf-8")
     label = " ".join(sys.argv[1:]) or "What is the maximum size for the profile picture?"
     with search.get_connection() as conn:
         out = explain_field(conn, label, portal="hec_attestation")
