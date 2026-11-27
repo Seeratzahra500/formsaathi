@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "FormSaathi",
+  "version": "0.1.0",
+  "description": "Explains HEC Degree Attestation form fields as you fill them in. Never fills in or submits the form.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://eservices.hec.gov.pk/*", "http://localhost:*/*", "http://127.0.0.1:*/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://eservices.hec.gov.pk/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "FormSaathi"
+  },
+  "options_page": "options.html"
+}
