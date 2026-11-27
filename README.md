@@ -26,8 +26,10 @@ and citation for the focused field. It never fills in or submits the form.
 - [x] Embeddings into pgvector (`intfloat/multilingual-e5-small`, 111 chunks)
 - [x] Retrieval test set (38 hand-labelled questions, `evaluation/retrieval_test_set.json`; target 60+)
 - [x] Retrieval evaluation harness (`evaluation/evaluate_retrieval.py`: Recall@3/5, MRR, nDCG@5)
-- [ ] Field records and coverage matrix
-- [ ] Explanation writer (RAG answer generation with citations)
+- [x] Field records and coverage matrix (42 fields, `evaluation/field_records.json`; 64% supported, 12% partly, 24% not documented from current sources)
+- [x] Explanation writer (RAG answer generation with citations, Urdu, confidence gate) — `ingestion/explain.py`, Gemini (`gemini-3.1-flash-lite`)
+- [x] Explanation evaluation harness + first results (48 questions, `evaluation/evaluate_explanations.py`)
+- [ ] Rule compiler, classifier/label matcher, extension, backend, companion site (other members' scope, see Layout)
 
 Embedding model: `intfloat/multilingual-e5-small` (not BGE-M3 as originally planned — BGE-M3's
 2.2GB download stalled repeatedly on this network; e5-small is smaller and still multilingual
@@ -48,6 +50,20 @@ search is meant to close, and a clean baseline-comparison story for rubric D3. L
 here are inflated by this network's unusually high DB round-trip time tonight (5-8s/query);
 re-measure once on a normal connection before reporting in the final submission. Full per-query
 results: `evaluation/retrieval_results.json`.
+
+### Explanation writer evaluation results (48-question test set)
+
+| | RAG (confidence-gated hybrid retrieval) | no-retrieval baseline (same LLM) |
+|---|---|---|
+| Status accuracy | 85.4% | 70.8% |
+| Hallucination rate (on 10 "Not documented" items) | 50% | 80% |
+| Citation precision (mean, Supported items) | 72.7% | n/a |
+
+RAG clearly reduces hallucination and improves accuracy over the no-retrieval baseline —
+see `evaluation/error_analysis.md` for the 7 grouped failure causes (confidence threshold
+too strict on 2 paraphrased questions; the model treating "field is named" as enough
+evidence on 5 dropdown/validation questions) and their planned fixes. Full per-question
+results: `evaluation/explanation_results.json`.
 
 ## Setup (ingestion)
 
