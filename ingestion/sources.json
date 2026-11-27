@@ -1,0 +1,9 @@
+{
+  "_comment": "Each entry is downloaded, recorded with a download date, version label and SHA-256 hash, and flagged when it changes.",
+  "sources": [
+    {"id": "hec_manual", "kind": "pdf", "url": "https://www.hec.gov.pk/english/services/students/DAS/Documents/User-Manual.pdf", "portal": "hec_attestation"},
+    {"id": "hec_degree_attestation_page", "kind": "html", "url": "https://www.hec.gov.pk/english/services/students/DAS/Pages/Degree-Attestation.aspx", "portal": "hec_attestation"},
+    {"id": "hec_faqs", "kind": "html", "url": "https://www.hec.gov.pk/english/services/students/DAS/Pages/FAQ%E2%80%99s.aspx", "portal": "hec_attestation"},
+    {"id": "hec_documents_required", "kind": "html", "url": "https://www.hec.gov.pk/Urdu/services/students/Degree%20Attestation%20System/Pages/Documents-Required.aspx", "portal": "hec_attestation"}
+  ]
+}
