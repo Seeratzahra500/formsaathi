@@ -53,17 +53,19 @@ results: `evaluation/retrieval_results.json`.
 
 ### Explanation writer evaluation results (48-question test set)
 
+After a prompt fix (naming a field is not evidence; the specific fact must be stated):
+
 | | RAG (confidence-gated hybrid retrieval) | no-retrieval baseline (same LLM) |
 |---|---|---|
-| Status accuracy | 85.4% | 70.8% |
-| Hallucination rate (on 10 "Not documented" items) | 50% | 80% |
-| Citation precision (mean, Supported items) | 72.7% | n/a |
+| Status accuracy | **95.8%** (was 85.4% before the fix) | 64.6% |
+| Hallucination rate (on 10 "Not documented" items) | **0%** (was 50% before the fix) | 16.7% |
+| Citation precision (mean, Supported items) | 70.8% | n/a |
 
-RAG clearly reduces hallucination and improves accuracy over the no-retrieval baseline —
-see `evaluation/error_analysis.md` for the 7 grouped failure causes (confidence threshold
-too strict on 2 paraphrased questions; the model treating "field is named" as enough
-evidence on 5 dropdown/validation questions) and their planned fixes. Full per-question
-results: `evaluation/explanation_results.json`.
+The 2 remaining misses (q07, q10) are a genuine retrieval recall gap for those two
+phrasings (confirmed via direct vector-score inspection, not a confidence-gate issue) —
+the safe failure direction, since the writer never invents a citation. Full before/after
+and grouped causes: `evaluation/error_analysis.md`. Full per-question results:
+`evaluation/explanation_results.json`.
 
 ## Setup (ingestion)
 

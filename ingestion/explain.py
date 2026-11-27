@@ -62,11 +62,15 @@ Respond with JSON only, matching exactly this shape:
  "citations": ["<chunk_id>", ...]}
 
 Rules:
-- "Supported": the passages clearly answer what this field means or requires.
-- "Partly": the passages mention the field but do not fully cover what is asked.
-- "Not documented": the passages do not meaningfully address this field; in this case
-  "explanation" must say the sources do not document it, "example" must be null, and
-  "citations" must be an empty list.
+- Merely naming the field, or listing it alongside other fields, is NOT evidence. "Supported"
+  and "Partly" both require a passage to state the SPECIFIC fact the question asks for — a
+  rule, a limit, a format, or the actual list of options — not just that the field exists.
+- "Supported": a passage clearly states the specific fact asked for.
+- "Partly": a passage addresses the field but only partially answers what is asked (e.g. it
+  confirms the field exists or is required, but not the detail requested).
+- "Not documented": no passage states the specific fact asked for, even if a passage merely
+  mentions the field's name. In this case "explanation" must say the sources do not document
+  it, "example" must be null, and "citations" must be an empty list.
 - Every chunk_id in "citations" MUST be one of the chunk_ids given below. Never invent one.
 - Do not include markdown, code fences or any text outside the single JSON object."""
 
@@ -127,7 +131,12 @@ def explain_field(conn, field_label: str, portal: str | None = None, k: int = TO
     if top_score < CONFIDENCE_THRESHOLD:
         return _not_documented(start, [c["chunk_id"] for c in vector_rows])
 
-    chunks = search.hybrid_search(conn, field_label, k=k, portal=portal) or vector_rows
+    hybrid_rows = search.hybrid_search(conn, field_label, k=k, portal=portal) or []
+    # The gate's own top vector hits passed the confidence check, so guarantee they reach the
+    # LLM even if the separate hybrid/RRF ranking (keyword + vector merged) dropped them below
+    # top-k — otherwise a high-confidence chunk can be silently excluded from the passages.
+    seen = {c["chunk_id"] for c in hybrid_rows}
+    chunks = hybrid_rows + [c for c in vector_rows if c["chunk_id"] not in seen]
     if not chunks:
         return _not_documented(start, [])
 
