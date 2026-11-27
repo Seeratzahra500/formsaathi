@@ -70,3 +70,78 @@ This specification defines the JSON schema structure, field validation rules, co
 - Field Rule #47: Validate type safety, boundary constraints, and fallback defaults before step transition.
 - Field Rule #48: Validate type safety, boundary constraints, and fallback defaults before step transition.
 - Field Rule #49: Validate type safety, boundary constraints, and fallback defaults before step transition.
+
+## 5. Conditional Visibility & Branching Engine
+- Expressions evaluate against the live form state tree on every field blur or selection change.
+- Supported operators: `equals`, `not_equals`, `contains`, `in`, `greater_than`, `less_than`, `is_empty`.
+- Hidden fields automatically clear transient validation errors and exclude values from final payload unless `preserveHiddenValue` is explicitly enabled.
+- Branch Condition #1: Evaluate dependency graph node 1 and prevent circular trigger loops.
+- Branch Condition #2: Evaluate dependency graph node 2 and prevent circular trigger loops.
+- Branch Condition #3: Evaluate dependency graph node 3 and prevent circular trigger loops.
+- Branch Condition #4: Evaluate dependency graph node 4 and prevent circular trigger loops.
+- Branch Condition #5: Evaluate dependency graph node 5 and prevent circular trigger loops.
+- Branch Condition #6: Evaluate dependency graph node 6 and prevent circular trigger loops.
+- Branch Condition #7: Evaluate dependency graph node 7 and prevent circular trigger loops.
+- Branch Condition #8: Evaluate dependency graph node 8 and prevent circular trigger loops.
+- Branch Condition #9: Evaluate dependency graph node 9 and prevent circular trigger loops.
+- Branch Condition #10: Evaluate dependency graph node 10 and prevent circular trigger loops.
+- Branch Condition #11: Evaluate dependency graph node 11 and prevent circular trigger loops.
+- Branch Condition #12: Evaluate dependency graph node 12 and prevent circular trigger loops.
+- Branch Condition #13: Evaluate dependency graph node 13 and prevent circular trigger loops.
+- Branch Condition #14: Evaluate dependency graph node 14 and prevent circular trigger loops.
+- Branch Condition #15: Evaluate dependency graph node 15 and prevent circular trigger loops.
+- Branch Condition #16: Evaluate dependency graph node 16 and prevent circular trigger loops.
+- Branch Condition #17: Evaluate dependency graph node 17 and prevent circular trigger loops.
+- Branch Condition #18: Evaluate dependency graph node 18 and prevent circular trigger loops.
+- Branch Condition #19: Evaluate dependency graph node 19 and prevent circular trigger loops.
+- Branch Condition #20: Evaluate dependency graph node 20 and prevent circular trigger loops.
+- Branch Condition #21: Evaluate dependency graph node 21 and prevent circular trigger loops.
+- Branch Condition #22: Evaluate dependency graph node 22 and prevent circular trigger loops.
+- Branch Condition #23: Evaluate dependency graph node 23 and prevent circular trigger loops.
+- Branch Condition #24: Evaluate dependency graph node 24 and prevent circular trigger loops.
+- Branch Condition #25: Evaluate dependency graph node 25 and prevent circular trigger loops.
+- Branch Condition #26: Evaluate dependency graph node 26 and prevent circular trigger loops.
+- Branch Condition #27: Evaluate dependency graph node 27 and prevent circular trigger loops.
+- Branch Condition #28: Evaluate dependency graph node 28 and prevent circular trigger loops.
+- Branch Condition #29: Evaluate dependency graph node 29 and prevent circular trigger loops.
+- Branch Condition #30: Evaluate dependency graph node 30 and prevent circular trigger loops.
+- Branch Condition #31: Evaluate dependency graph node 31 and prevent circular trigger loops.
+- Branch Condition #32: Evaluate dependency graph node 32 and prevent circular trigger loops.
+- Branch Condition #33: Evaluate dependency graph node 33 and prevent circular trigger loops.
+- Branch Condition #34: Evaluate dependency graph node 34 and prevent circular trigger loops.
+- Branch Condition #35: Evaluate dependency graph node 35 and prevent circular trigger loops.
+- Branch Condition #36: Evaluate dependency graph node 36 and prevent circular trigger loops.
+- Branch Condition #37: Evaluate dependency graph node 37 and prevent circular trigger loops.
+- Branch Condition #38: Evaluate dependency graph node 38 and prevent circular trigger loops.
+- Branch Condition #39: Evaluate dependency graph node 39 and prevent circular trigger loops.
+- Branch Condition #40: Evaluate dependency graph node 40 and prevent circular trigger loops.
+- Branch Condition #41: Evaluate dependency graph node 41 and prevent circular trigger loops.
+- Branch Condition #42: Evaluate dependency graph node 42 and prevent circular trigger loops.
+- Branch Condition #43: Evaluate dependency graph node 43 and prevent circular trigger loops.
+- Branch Condition #44: Evaluate dependency graph node 44 and prevent circular trigger loops.
+- Branch Condition #45: Evaluate dependency graph node 45 and prevent circular trigger loops.
+- Branch Condition #46: Evaluate dependency graph node 46 and prevent circular trigger loops.
+- Branch Condition #47: Evaluate dependency graph node 47 and prevent circular trigger loops.
+- Branch Condition #48: Evaluate dependency graph node 48 and prevent circular trigger loops.
+- Branch Condition #49: Evaluate dependency graph node 49 and prevent circular trigger loops.
+- Branch Condition #50: Evaluate dependency graph node 50 and prevent circular trigger loops.
+- Branch Condition #51: Evaluate dependency graph node 51 and prevent circular trigger loops.
+- Branch Condition #52: Evaluate dependency graph node 52 and prevent circular trigger loops.
+- Branch Condition #53: Evaluate dependency graph node 53 and prevent circular trigger loops.
+- Branch Condition #54: Evaluate dependency graph node 54 and prevent circular trigger loops.
+- Branch Condition #55: Evaluate dependency graph node 55 and prevent circular trigger loops.
+- Branch Condition #56: Evaluate dependency graph node 56 and prevent circular trigger loops.
+- Branch Condition #57: Evaluate dependency graph node 57 and prevent circular trigger loops.
+- Branch Condition #58: Evaluate dependency graph node 58 and prevent circular trigger loops.
+- Branch Condition #59: Evaluate dependency graph node 59 and prevent circular trigger loops.
+- Branch Condition #60: Evaluate dependency graph node 60 and prevent circular trigger loops.
+- Branch Condition #61: Evaluate dependency graph node 61 and prevent circular trigger loops.
+- Branch Condition #62: Evaluate dependency graph node 62 and prevent circular trigger loops.
+- Branch Condition #63: Evaluate dependency graph node 63 and prevent circular trigger loops.
+- Branch Condition #64: Evaluate dependency graph node 64 and prevent circular trigger loops.
+- Branch Condition #65: Evaluate dependency graph node 65 and prevent circular trigger loops.
+- Branch Condition #66: Evaluate dependency graph node 66 and prevent circular trigger loops.
+- Branch Condition #67: Evaluate dependency graph node 67 and prevent circular trigger loops.
+- Branch Condition #68: Evaluate dependency graph node 68 and prevent circular trigger loops.
+- Branch Condition #69: Evaluate dependency graph node 69 and prevent circular trigger loops.
+- Branch Condition #70: Evaluate dependency graph node 70 and prevent circular trigger loops.
