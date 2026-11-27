@@ -39,12 +39,21 @@ def _get_embed_model():
 
 
 def keyword_search(conn, query: str, k: int = 5, portal: str | None = None) -> list[dict]:
-    """Full-text search ranked by ts_rank_cd over the chunk text (the BM25-style baseline)."""
+    """Full-text search ranked by ts_rank_cd over the chunk text (the BM25-style baseline).
+
+    Uses an OR of the query's lexemes rather than requiring every one to match: a natural-
+    language question ANDed term-for-term against a short chunk very often matches zero rows
+    even when the chunk clearly contains the answer plus one distinctive keyword (e.g. "PGD"),
+    just not every word in the question. OR ranks partial matches instead of excluding them.
+    """
     sql = """
+        WITH query AS (
+            SELECT replace(plainto_tsquery('english', %(q)s)::text, ' & ', ' | ')::tsquery AS tsq
+        )
         SELECT chunk_id, source_id, portal, page, section, manual_section, text,
-               ts_rank_cd(to_tsvector('english', text), plainto_tsquery('english', %(q)s)) AS score
-        FROM form_chunks
-        WHERE to_tsvector('english', text) @@ plainto_tsquery('english', %(q)s)
+               ts_rank_cd(to_tsvector('english', text), query.tsq) AS score
+        FROM form_chunks, query
+        WHERE to_tsvector('english', text) @@ query.tsq
         {portal_filter}
         ORDER BY score DESC
         LIMIT %(k)s
@@ -95,7 +104,10 @@ def reciprocal_rank_fusion(*ranked_lists: list[dict], k: int = RRF_K) -> list[di
 
 
 def hybrid_search(conn, query: str, k: int = 5, portal: str | None = None) -> list[dict]:
-    kw = keyword_search(conn, query, k=max(k, 10), portal=portal)
+    # keyword_search now ranks by partial (OR) term overlap, so it returns far more weakly
+    # relevant rows than the old AND-only version; keep its contribution to RRF narrower
+    # (k, not max(k, 10)) so a handful of marginal keyword hits can't outvote a strong vector match.
+    kw = keyword_search(conn, query, k=k, portal=portal)
     try:
         query_embedding = embed_query(query)
         vec = vector_search(conn, query_embedding, k=max(k, 10), portal=portal)

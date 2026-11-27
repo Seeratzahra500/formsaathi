@@ -40,16 +40,26 @@ immediately; `ingest.py embed` adds the vector column once the model is download
 
 | method | recall@3 | recall@5 | MRR | nDCG@5 | median latency |
 |---|---|---|---|---|---|
-| keyword (BM25-style) | 0.29 | 0.29 | 0.27 | 0.26 | 1.1s |
-| vector only | 0.84 | 0.87 | 0.73 | 0.75 | 2.1s |
-| hybrid (RRF) | 0.79 | 0.89 | 0.72 | 0.75 | 3.2s |
+| keyword (BM25-style, OR-of-terms) | 0.42 | 0.50 | 0.30 | 0.34 | ~0.3-1.2s |
+| **vector only** | **0.84** | **0.87** | **0.73** | **0.75** | ~0.4-0.7s |
+| hybrid (RRF) | 0.68-0.74 | 0.82 | 0.54-0.56 | 0.60-0.61 | ~0.7-1.9s |
 
-Keyword-only search misses most questions whose wording doesn't literally match the source
-text (e.g. "maximum size" vs. the manual's "size limit") — exactly the gap semantic/hybrid
-search is meant to close, and a clean baseline-comparison story for rubric D3. Latency numbers
-here are inflated by this network's unusually high DB round-trip time tonight (5-8s/query);
-re-measure once on a normal connection before reporting in the final submission. Full per-query
-results: `evaluation/retrieval_results.json`.
+Keyword search originally used `plainto_tsquery` (AND of every term), which returns zero
+rows whenever even one word in the question is missing from a short chunk — e.g. it missed
+a question containing the chunk's own distinctive term "PGD" because the chunk didn't also
+contain "attestation". Switching to an OR of the query's lexemes roughly doubled keyword
+recall@5 (0.29 to 0.50) and fixed that case for keyword and hybrid. However, this also
+widened what reciprocal-rank-fusion merges into hybrid, and net hybrid recall@5 ended up
+*below* vector-only (0.82 vs 0.87) on this test set — by the plan's own tie-breaking rule
+("pick the best primary metric; within 2 points, the cheaper one wins"), **vector-only is
+the better primary method here**, a 5-point gap. Hybrid still catches specific
+keyword-friendly questions vector alone misses (worth keeping as a documented alternative
+in the proposal's technical-alternatives section), but would need smarter fusion (e.g.
+weighting keyword hits by score, not just rank) to beat vector-only outright — flagged as
+future work rather than tuned further here. Latency numbers vary with this network's DB
+round-trip time (seen anywhere from under 1s to 5-8s/query tonight); re-measure on a normal
+connection before the final submission. Full per-query results:
+`evaluation/retrieval_results.json`.
 
 ### Explanation writer evaluation results (48-question test set)
 
