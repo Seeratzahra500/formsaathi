@@ -650,4 +650,16 @@
   loadApprovedRules();
   scanFields();
   new MutationObserver(debouncedRescan).observe(document.body, { childList: true, subtree: true });
+
+  // Debug hook only — lets anyone inspect live tracking state from the page's own
+  // DevTools console (content scripts run in an isolated JS world, so trackedFields
+  // etc. are otherwise invisible there even though the DOM is shared). Exposes only
+  // what's already visible in the page itself (field labels, element references).
+  window.__formsaathi_debug__ = {
+    trackedFields,
+    scanFields,
+    findTrackedFieldFor,
+    panelMinimized: () => panelMinimized,
+    currentPanelKey: () => currentPanelKey,
+  };
 })();
