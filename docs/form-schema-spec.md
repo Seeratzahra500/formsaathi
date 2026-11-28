@@ -256,3 +256,77 @@ This specification defines the JSON schema structure, field validation rules, co
 - Summary Formatter #27: Render human-readable labels for raw enum keys and formatted timestamps.
 - Summary Formatter #28: Render human-readable labels for raw enum keys and formatted timestamps.
 - Summary Formatter #29: Render human-readable labels for raw enum keys and formatted timestamps.
+
+## 10. Submission Pipeline, Idempotency & Error Recovery
+- Each submission generates a client UUID `Idempotency-Key` header to prevent duplicate records on retry.
+- Transient 5xx or timeout failures trigger exponential backoff with user-visible retry controls.
+- Pipeline Guard #1: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #2: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #3: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #4: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #5: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #6: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #7: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #8: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #9: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #10: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #11: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #12: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #13: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #14: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #15: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #16: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #17: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #18: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #19: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #20: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #21: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #22: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #23: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #24: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #25: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #26: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #27: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #28: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #29: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #30: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #31: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #32: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #33: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #34: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #35: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #36: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #37: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #38: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #39: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #40: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #41: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #42: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #43: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #44: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #45: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #46: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #47: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #48: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #49: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #50: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #51: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #52: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #53: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #54: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #55: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #56: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #57: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #58: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #59: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #60: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #61: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #62: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #63: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #64: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #65: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #66: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #67: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #68: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #69: Validate payload checksum and map server field errors back to UI controls.
+- Pipeline Guard #70: Validate payload checksum and map server field errors back to UI controls.
