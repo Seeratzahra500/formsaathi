@@ -1,18 +1,21 @@
-.formsaathi-help-icon {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: none;
-  background: #1f6feb;
-  color: white;
-  font-size: 12px;
+.fs-ai-fallback {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  background: #fff1c2;
+  border: 1px solid #e3c766;
+  border-radius: 6px;
+}
+
+.fs-ai-fallback-label {
+  margin: 0 0 0.3rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  line-height: 1;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 2147483000;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  color: #5c4500;
+}
+
+.fs-ai-fallback .fs-explanation,
+.fs-ai-fallback .fs-example {
+  color: #5c4500;
 }
 
 #formsaathi-panel {
@@ -55,6 +58,7 @@
 }
 
 .fs-lang-toggle,
+.fs-minimize,
 .fs-close {
   border: 1px solid #d0d7de;
   background: white;
@@ -64,9 +68,36 @@
   cursor: pointer;
 }
 
+.fs-minimize,
 .fs-close {
   padding: 0.1rem 0.5rem;
   font-size: 1.1rem;
+  line-height: 1;
+}
+
+#formsaathi-minimized-handle {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%) translateX(100%);
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  background: #1f6feb;
+  color: white;
+  border: none;
+  border-radius: 8px 0 0 8px;
+  padding: 0.6rem 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+  z-index: 2147483001;
+  box-shadow: -1px 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+
+#formsaathi-minimized-handle.visible {
+  transform: translateY(-50%) translateX(0);
 }
 
 .fs-panel-body {

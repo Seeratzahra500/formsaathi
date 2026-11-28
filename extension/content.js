@@ -2,10 +2,12 @@
  * FormSaathi content script — runs only on eservices.hec.gov.pk.
  *
  * Detects form fields (Angular Material app: inputs, textareas, mat-select
- * "dropdowns", radio groups, file inputs), shows a help icon on focus/hover,
- * and displays an explanation/status/citation/Urdu side panel fetched from
- * the backend's POST /explain. Reads only labels and structure — it never
- * reads or sends a field's typed value to the network. The checks engine
+ * "dropdowns", radio groups, file inputs) and, on focus, shows an
+ * explanation/status/citation/Urdu side panel fetched from the backend's
+ * POST /explain — unless the user has minimized the panel, in which case it
+ * stays out of the way until they explicitly restore it. Reads only labels
+ * and structure — it never reads or sends a field's typed value to the
+ * network. The checks engine
  * (section 5) is the only thing allowed to read a typed value, and only to
  * run rules locally in the browser.
  *
@@ -33,6 +35,11 @@
   let backendUrl = DEFAULT_BACKEND_URL;
   let approvedRules = [];
   let currentPanelKey = null;
+  // Once the user minimizes the panel, focusing/clicking further fields must NOT pop it
+  // back open over the form — that was the original complaint (it kept covering the right
+  // side of the screen every time they clicked back into a field to keep typing). Minimizing
+  // is a deliberate, sticky "leave me alone" state until the user explicitly restores it.
+  let panelMinimized = false;
 
   chrome.storage.sync.get(["backendUrl"], (result) => {
     if (result.backendUrl) backendUrl = result.backendUrl;
@@ -182,6 +189,22 @@
     return findSection(firstRadio);
   }
 
+  // ---------- diagnostics ----------
+
+  /** @type {WeakSet<Element>} elements already warned about, so a rescan doesn't spam the console */
+  const warnedUnlabeled = new WeakSet();
+
+  /** findLabelFor() found nothing, so this field is invisible to FormSaathi — it never even
+   * reaches "Not documented", it's just silently skipped. Logging the element itself (not a
+   * string) lets the user expand it in DevTools to see the real markup, which is what we need
+   * to extend findLabelFor() correctly instead of guessing at a broader rule that could risk
+   * mismatching labels on other fields. */
+  function warnUnlabeled(el) {
+    if (warnedUnlabeled.has(el)) return;
+    warnedUnlabeled.add(el);
+    console.warn("[FormSaathi] no label found for this field — it will not show an explanation:", el);
+  }
+
   // ---------- main scan ----------
 
   function scanFields() {
@@ -198,7 +221,10 @@
       let rawLabel = findLabelFor(el);
       let label = stripRequiredMarker(rawLabel);
       if (isFile && /edit\s*picture|^edit$/i.test(label)) label = "Profile picture";
-      if (!label) return;
+      if (!label) {
+        warnUnlabeled(el);
+        return;
+      }
 
       const section = findSection(el);
       const key = fieldKey(label, section);
@@ -213,7 +239,10 @@
       if (!isElementVisible(el)) return;
       const rawLabel = findLabelFor(el);
       const label = stripRequiredMarker(rawLabel);
-      if (!label) return;
+      if (!label) {
+        warnUnlabeled(el);
+        return;
+      }
       const section = findSection(el);
       const key = fieldKey(label, section);
       if (seenKeys.has(key)) return;
@@ -240,50 +269,58 @@
   }
 
   function registerField(element, key, label, section, kind, required, newFieldsOut) {
-    if (trackedFields.has(key)) return; // already tracked from an earlier scan
+    // Confirmed live on the real HEC portal (2026-11-28): the wizard pre-renders more
+    // than one step's copy of an identically-labelled field under the same heading (e.g.
+    // three separate "Address" elements existed in the DOM under "Contact Info" at once —
+    // one per application type's own copy of that step), hidden via CSS rather than
+    // removed. Only one is ever visible at a time, so if the element we tracked under
+    // this key has since become invisible, the caller's element (always visible — every
+    // call site checks isElementVisible before calling registerField) is almost certainly
+    // a DIFFERENT step's copy of the same label: the one actually in front of the user
+    // now. Replace the stale reference instead of permanently refusing to re-register —
+    // otherwise, whichever copy happened to be visible first wins forever, and the one
+    // the user is actually looking at silently never gets registered.
+    const existing = trackedFields.get(key);
+    if (existing && existing.element.isConnected && isElementVisible(existing.element)) return;
     /** @type {FieldInfo} */
     const info = { element, key, label, section, kind, required };
     trackedFields.set(key, info);
-    attachHelpIcon(info);
     newFieldsOut.push(info);
   }
 
-  // ---------- help icon + panel ----------
+  // ---------- field activation + panel ----------
 
-  function attachHelpIcon(info) {
-    const icon = document.createElement("button");
-    icon.className = "formsaathi-help-icon";
-    icon.type = "button";
-    icon.title = "Explain this field";
-    icon.textContent = "?";
-    icon.style.display = "none";
-    icon.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
+  function findTrackedFieldFor(target) {
+    for (const info of trackedFields.values()) {
+      if (info.element === target) return info;
+      if (info.kind === "radio group" && info.element.contains(target)) return info;
+    }
+    return null;
+  }
+
+  // A single, page-wide focus listener drives the panel — no more per-field "?" icon (it
+  // was cluttered and fragile) and no more per-field focus listener either: HEC's wizard
+  // keeps every step's fields in the DOM and toggles them with CSS visibility, not by
+  // adding/removing nodes, so our MutationObserver (which only sees node insertions/
+  // removals) never notices a step becoming visible. Rescanning on every focus — before
+  // reacting to it — guarantees a field is registered by the time it's actually focused,
+  // even one that was invisible (and correctly skipped) at every prior scan.
+  window.addEventListener(
+    "focus",
+    (e) => {
+      if (!(e.target instanceof Element)) return;
+      scanFields();
+      const info = findTrackedFieldFor(e.target);
+      if (!info) return;
+      prefetchExplain(info);
+      currentPanelKey = info.key;
+      // Minimized = leave it alone until the user explicitly restores it (the minimized
+      // handle's click handler opens it for whatever currentPanelKey ends up being).
+      if (panelMinimized) return;
       openPanel(info.key);
-    });
-    document.body.appendChild(icon);
-
-    const show = () => positionIcon(icon, info.element, true);
-    const hide = () => {
-      if (!icon.matches(":hover")) icon.style.display = "none";
-    };
-    info.element.addEventListener("focus", show, true);
-    info.element.addEventListener("mouseenter", show, true);
-    info.element.addEventListener("blur", hide, true);
-    info.element.addEventListener("mouseleave", hide, true);
-    info.element.addEventListener("focus", () => openPanel(info.key), true);
-
-    info._icon = icon;
-  }
-
-  function positionIcon(icon, element, visible) {
-    const rect = element.getBoundingClientRect();
-    icon.style.position = "fixed";
-    icon.style.top = `${rect.top + rect.height / 2 - 10}px`;
-    icon.style.left = `${rect.right + 6}px`;
-    icon.style.display = visible ? "flex" : "none";
-  }
+    },
+    true
+  );
 
   function ensurePanel() {
     let panel = document.getElementById("formsaathi-panel");
@@ -294,6 +331,7 @@
       <div class="fs-panel-header">
         <span class="fs-panel-title">FormSaathi</span>
         <button class="fs-lang-toggle" data-lang="en">اردو</button>
+        <button class="fs-minimize" title="Minimize">&minus;</button>
         <button class="fs-close" title="Close">&times;</button>
       </div>
       <div class="fs-panel-body">
@@ -303,9 +341,8 @@
         <button class="fs-review-btn">Review before submit</button>
       </div>`;
     document.body.appendChild(panel);
-    panel.querySelector(".fs-close").addEventListener("click", () => {
-      panel.classList.remove("open");
-    });
+    panel.querySelector(".fs-close").addEventListener("click", closePanel);
+    panel.querySelector(".fs-minimize").addEventListener("click", minimizePanel);
     panel.querySelector(".fs-lang-toggle").addEventListener("click", (e) => {
       const btn = e.currentTarget;
       const nextLang = btn.dataset.lang === "en" ? "ur" : "en";
@@ -314,15 +351,55 @@
       if (currentPanelKey) renderPanel(currentPanelKey, nextLang);
     });
     panel.querySelector(".fs-review-btn").addEventListener("click", runPreSubmitReview);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && panel.classList.contains("open")) closePanel();
+    });
     return panel;
   }
 
+  function ensureMinimizedHandle() {
+    let handle = document.getElementById("formsaathi-minimized-handle");
+    if (handle) return handle;
+    handle = document.createElement("button");
+    handle.id = "formsaathi-minimized-handle";
+    handle.type = "button";
+    handle.title = "Restore FormSaathi";
+    handle.textContent = "FormSaathi";
+    handle.addEventListener("click", restorePanel);
+    document.body.appendChild(handle);
+    return handle;
+  }
+
   function openPanel(key) {
+    panelMinimized = false;
+    ensureMinimizedHandle().classList.remove("visible");
     const panel = ensurePanel();
     panel.classList.add("open");
     currentPanelKey = key;
     const lang = panel.querySelector(".fs-lang-toggle").dataset.lang;
     renderPanel(key, lang);
+  }
+
+  function closePanel() {
+    // A full close, unlike minimize: the next field the user focuses opens the panel
+    // again normally (panelMinimized stays false) — this is for "I'm done with help for
+    // now", not "stop covering the screen while I keep filling the form".
+    panelMinimized = false;
+    ensureMinimizedHandle().classList.remove("visible");
+    document.getElementById("formsaathi-panel")?.classList.remove("open");
+  }
+
+  function minimizePanel() {
+    panelMinimized = true;
+    document.getElementById("formsaathi-panel")?.classList.remove("open");
+    ensureMinimizedHandle().classList.add("visible");
+  }
+
+  function restorePanel() {
+    ensureMinimizedHandle().classList.remove("visible");
+    panelMinimized = false;
+    if (currentPanelKey) openPanel(currentPanelKey);
+    else document.getElementById("formsaathi-panel")?.classList.add("open");
   }
 
   function statusClass(status) {
@@ -349,11 +426,18 @@
     const citations = (cached.citations || [])
       .map((c) => `<span class="fs-citation">${escapeHtml(c)}</span>`)
       .join(" ");
+    const fallback = cached.ai_fallback;
     body.innerHTML = `
       <div class="fs-status ${statusClass(cached.status)}">${escapeHtml(cached.status)}</div>
       <p class="fs-explanation">${escapeHtml(cached.explanation || "")}</p>
       ${cached.example ? `<p class="fs-example"><strong>Example:</strong> ${escapeHtml(cached.example)}</p>` : ""}
       ${citations ? `<div class="fs-citations">${citations}</div>` : ""}
+      ${fallback ? `
+        <div class="fs-ai-fallback">
+          <p class="fs-ai-fallback-label">⚠ AI guess — not from HEC's documents, may be wrong:</p>
+          <p class="fs-explanation">${escapeHtml(fallback.explanation)}</p>
+          ${fallback.example ? `<p class="fs-example"><strong>Example:</strong> ${escapeHtml(fallback.example)}</p>` : ""}
+        </div>` : ""}
     `;
   }
 
@@ -364,6 +448,10 @@
   }
 
   // ---------- backend calls ----------
+
+  function prefetchExplain(info) {
+    fetchExplain([info], "en").catch(() => {});
+  }
 
   function queueBatch(fields) {
     for (const f of fields) pendingBatchKeys.add(f.key);
@@ -434,17 +522,40 @@
     return h.toString(36);
   }
 
+  /** @type {Set<string>} every field key seen on this page load, across every scan —
+   * not just the latest one (see checkFingerprint for why). */
+  const accumulatedFieldKeys = new Set();
+  let fingerprintCheckTimer = null;
+
   function checkFingerprint(seenKeys) {
-    const sortedKeys = Array.from(seenKeys).sort();
-    const fingerprint = simpleHash(sortedKeys.join("|"));
-    const storageKey = `fs_fingerprint_${location.pathname}`;
-    chrome.storage.local.get([storageKey], (result) => {
-      const previous = result[storageKey];
-      if (previous && previous !== fingerprint) {
-        showFingerprintWarning();
-      }
-      chrome.storage.local.set({ [storageKey]: fingerprint });
-    });
+    for (const k of seenKeys) accumulatedFieldKeys.add(k);
+    // HEC's form is a multi-step wizard that keeps every step in the DOM and shows one
+    // at a time — so "the fields visible right now" is a different, unrelated set on
+    // nearly every tab switch, not a sign the page changed. Comparing per-scan compared
+    // "whichever tab happens to be open now" against "whichever tab was open at the end
+    // of the last visit", which mismatched on almost every navigation. Debouncing and
+    // comparing the ACCUMULATED set (every field seen across every step this page load)
+    // against last time's accumulated set means a real structural change on HEC's end
+    // still gets caught, without flagging normal tab-to-tab navigation as one.
+    clearTimeout(fingerprintCheckTimer);
+    fingerprintCheckTimer = setTimeout(() => {
+      const sortedKeys = Array.from(accumulatedFieldKeys).sort();
+      const fingerprint = simpleHash(sortedKeys.join("|"));
+      const storageKey = `fs_fingerprint_${location.pathname}`;
+      const keysStorageKey = `${storageKey}_keys`;
+      chrome.storage.local.get([storageKey, keysStorageKey], (result) => {
+        const previous = result[storageKey];
+        // Only warn when the new set is missing keys the last visit had (HEC likely
+        // renamed/removed something) — purely gaining new keys just means this visit
+        // happened to reach more steps/tabs than last time, not that anything changed.
+        if (previous && previous !== fingerprint) {
+          const previousKeys = new Set(JSON.parse(result[keysStorageKey] || "[]"));
+          const missing = [...previousKeys].some((k) => !accumulatedFieldKeys.has(k));
+          if (missing) showFingerprintWarning();
+        }
+        chrome.storage.local.set({ [storageKey]: fingerprint, [keysStorageKey]: JSON.stringify(sortedKeys) });
+      });
+    }, 3000);
   }
 
   function showFingerprintWarning() {
