@@ -7,9 +7,8 @@
  * POST /explain — unless the user has minimized the panel, in which case it
  * stays out of the way until they explicitly restore it. Reads only labels
  * and structure — it never reads or sends a field's typed value to the
- * network. The checks engine
- * (section 5) is the only thing allowed to read a typed value, and only to
- * run rules locally in the browser.
+ * network. HEC's own portal already validates its fields on submit, so this
+ * extension does not duplicate that validation.
  *
  * No build step: plain JS with JSDoc types, so "load unpacked" works as-is.
  */
@@ -33,8 +32,11 @@
   let batchTimer = null;
   let rescanTimer = null;
   let backendUrl = DEFAULT_BACKEND_URL;
-  let approvedRules = [];
   let currentPanelKey = null;
+  // Checks-engine / pre-submit review removed: HEC's own portal already validates its
+  // fields (required/pattern/etc.) server-side on submit, so a second, less-informed
+  // local copy of those checks here was redundant and not worth the (harmless but
+  // unnecessary) local reads of typed field values it required.
   // Once the user minimizes the panel, focusing/clicking further fields must NOT pop it
   // back open over the form — that was the original complaint (it kept covering the right
   // side of the screen every time they clicked back into a field to keep typing). Minimizing
@@ -348,9 +350,6 @@
       </div>
       <div class="fs-panel-body">
         <p class="fs-empty">Focus a field on the form to see its explanation here.</p>
-      </div>
-      <div class="fs-panel-footer">
-        <button class="fs-review-btn">Review before submit</button>
       </div>`;
     document.body.appendChild(panel);
     panel.querySelector(".fs-close").addEventListener("click", closePanel);
@@ -362,7 +361,6 @@
       btn.textContent = nextLang === "en" ? "اردو" : "English";
       if (currentPanelKey) renderPanel(currentPanelKey, nextLang);
     });
-    panel.querySelector(".fs-review-btn").addEventListener("click", runPreSubmitReview);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && panel.classList.contains("open")) closePanel();
     });
@@ -579,79 +577,6 @@
     document.body.appendChild(banner);
   }
 
-  // ---------- checks engine (rules run locally, never sent anywhere) ----------
-
-  function loadApprovedRules() {
-    sendToBackground({ type: "FS_FETCH_RULES", backendUrl, portal: PORTAL }).then((response) => {
-      approvedRules = response.ok ? response.data.rules || [] : [];
-    });
-  }
-
-  /** Runs one rule against a value. Returns null if it passes, or an error string. */
-  function runRule(rule, value) {
-    const v = value == null ? "" : String(value);
-    switch (rule.type) {
-      case "required":
-        return v.trim() ? null : "This field is required.";
-      case "pattern":
-        return new RegExp(rule.value).test(v) ? null : `Expected format: ${rule.value}`;
-      case "length": {
-        const [min, max] = rule.value.split("-").map(Number);
-        return v.length >= min && v.length <= max ? null : `Length must be ${rule.value} characters.`;
-      }
-      case "allowed_values": {
-        const allowed = rule.value.split("|");
-        return allowed.includes(v) ? null : `Must be one of: ${rule.value}`;
-      }
-      default:
-        return null; // date_range / cross_field_equality / conditional_required: left for a later pass
-    }
-  }
-
-  const fieldIdCache = new Map(); // label -> field_id|null, so repeated labels don't re-hit the backend
-
-  /** Resolves a page label to the field_id its approved rules are keyed by (CONTRACT.md's
-   * /match-field). A raw label like "Profile Picture" essentially never equals a rule's
-   * field key ("profile_picture") except by coincidence, which plain string comparison
-   * relied on before this existed. */
-  async function fieldIdForLabel(label) {
-    if (fieldIdCache.has(label)) return fieldIdCache.get(label);
-    const response = await sendToBackground({ type: "FS_MATCH_FIELD", backendUrl, label });
-    const fieldId = response.ok ? response.data.field_id : null;
-    fieldIdCache.set(label, fieldId);
-    return fieldId;
-  }
-
-  async function rulesForLabel(label) {
-    const fieldId = await fieldIdForLabel(label);
-    if (!fieldId) return [];
-    return approvedRules.filter((r) => r.field === fieldId);
-  }
-
-  async function runPreSubmitReview() {
-    const issues = [];
-    const candidates = Array.from(trackedFields.values()).filter(
-      (info) => info.element instanceof HTMLInputElement || info.element instanceof HTMLTextAreaElement
-    );
-    await Promise.all(
-      candidates.map(async (info) => {
-        const rules = await rulesForLabel(info.label);
-        for (const rule of rules) {
-          const error = runRule(rule, info.element.value);
-          if (error) issues.push(`${info.label}: ${error}`);
-        }
-      })
-    );
-    const panel = ensurePanel();
-    panel.classList.add("open");
-    const body = panel.querySelector(".fs-panel-body");
-    panel.querySelector(".fs-panel-title").textContent = "Pre-submit review";
-    body.innerHTML =
-      issues.length === 0
-        ? `<p class="fs-empty">No issues found by the checks we ran. This does not guarantee HEC will accept the form.</p>`
-        : `<ul class="fs-issue-list">${issues.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`;
-  }
-
   // ---------- boot ----------
 
   function debouncedRescan() {
@@ -659,7 +584,6 @@
     rescanTimer = setTimeout(scanFields, RESCAN_DEBOUNCE_MS);
   }
 
-  loadApprovedRules();
   scanFields();
   new MutationObserver(debouncedRescan).observe(document.body, { childList: true, subtree: true });
 
