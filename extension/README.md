@@ -26,16 +26,8 @@ Manifest V3, no build step (plain JS with JSDoc types) — load it unpacked as-i
 - **Page fingerprint**: a simple hash of the detected fields' labels/sections,
   stored per page path; if it changes between visits, a dismissible banner
   warns the explanations may be stale.
-- **Checks engine (partial)**: loads `GET /rules/{portal}` on startup and can
-  run `required`/`pattern`/`length`/`allowed_values` rules against the live
-  (never transmitted) field values via the "Review before submit" button in
-  the panel footer. `date_range`, `cross_field_equality` and
-  `conditional_required` rule types are recognised in the schema but not yet
-  interpreted (always pass) — straightforward to add once `rules/` has real
-  approved rules to test against.
 - **Never reads or sends typed values** to the network — only labels,
-  sections and kinds go to `/explain`; the checks engine reads a value only to
-  run a rule locally in the browser.
+  sections and kinds go to `/explain`.
 
 ## Design choices worth knowing about
 
@@ -64,7 +56,6 @@ Manifest V3, no build step (plain JS with JSDoc types) — load it unpacked as-i
 
 ## What's stubbed or not yet done
 
-- The pre-submit review only runs the 4 rule types listed above.
 - Old help-icon buttons for fields removed from the DOM (e.g. a wizard step
   that gets torn down) aren't cleaned up — they just stay invisible. Fine for
   a demo; worth a `MutationObserver` on removals before shipping.
@@ -119,7 +110,6 @@ form's DOM directly (read-only — no typing, no submitting). Three findings:
 
 **Still not verified live:** the Detail of Degree(s), Attestation Details,
 Document Upload and Verify Details tabs (only Personal Details was checked
-this pass), the full help-icon/side-panel UI (checked the DOM structure the
-JS depends on, not the rendered extension itself — loading it unpacked and
-clicking through is still worth doing), and the checks engine against real
-approved rules.
+this pass), and the full help-icon/side-panel UI (checked the DOM structure
+the JS depends on, not the rendered extension itself — loading it unpacked
+and clicking through is still worth doing).
