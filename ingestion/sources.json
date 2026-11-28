@@ -14,6 +14,7 @@
     {"id": "hec_upload_additional_document_manual", "kind": "local_pdf", "path": "../manuals and docs/uploadAdditionalDocument-Manual.pdf", "portal": "hec_attestation", "section": "Upload Additional Document"},
     {"id": "hec_application_scheduling_manual", "kind": "local_pdf", "path": "../manuals and docs/ApplicationSchedulingRescheduling-Manual.pdf", "portal": "hec_attestation", "section": "Application Scheduling/Rescheduling"},
     {"id": "hec_forgot_password_manual", "kind": "local_pdf", "path": "../manuals and docs/ForgotPassword-Manual.pdf", "portal": "hec_attestation", "section": "Forgot Password"},
-    {"id": "hec_portal_field_scan", "kind": "local_md", "path": "../manuals and docs/HEC_Portal_Field_Scan_Results.md", "portal": "hec_attestation", "section": "Field scan (ground truth)"}
+    {"id": "hec_portal_field_scan", "kind": "local_md", "path": "../manuals and docs/HEC_Portal_Field_Scan_Results.md", "portal": "hec_attestation", "section": "Field scan (ground truth)"},
+    {"id": "hec_portal_manual", "kind": "local_pdf", "path": "../manuals and docs/Portal-Manual.pdf", "portal": "hec_attestation", "section": "eServices Web Portal (full manual)"}
   ]
 }

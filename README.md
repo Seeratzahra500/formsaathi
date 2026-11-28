@@ -20,10 +20,10 @@ and citation for the focused field. It never fills in or submits the form.
 ## Status
 
 - [x] Repository scaffold
-- [x] Source download and hashes (14 sources: the 4 original HEC pages, 9 section manuals in `manuals and docs/`, and the field-scan ground truth)
-- [x] Extraction and chunking (169 chunks; OCR kicked in automatically on 2 screenshot-heavy manual pages)
+- [x] Source download and hashes (15 sources: the 4 original HEC pages, 10 section manuals in `manuals and docs/` — including the 100-page `Portal-Manual.pdf`, a full eServices walkthrough covering every form end-to-end, added after the other manuals and ingested alongside them — and the field-scan ground truth)
+- [x] Extraction and chunking (394 chunks; OCR kicked in automatically on 9 screenshot-heavy manual pages)
 - [x] Keyword (BM25-style) search over `form_chunks` (`ingestion/search.py`)
-- [x] Embeddings into pgvector (`intfloat/multilingual-e5-small`, 111 chunks)
+- [x] Embeddings into pgvector (`intfloat/multilingual-e5-small`, 233 chunks)
 - [x] Retrieval test set (62 hand-labelled questions, `evaluation/retrieval_test_set.json` — past the plan's 60+ target)
 - [x] Retrieval evaluation harness (`evaluation/evaluate_retrieval.py`: Recall@3/5, MRR, nDCG@5)
 - [x] Field records and coverage matrix (42 fields, `evaluation/field_records.json`; 64% supported, 12% partly, 24% not documented from current sources)
