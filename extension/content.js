@@ -134,11 +134,31 @@
 
   // ---------- radio group handling ----------
 
+  /** Live-site finding (2026-11-28): HEC's Marital Status / Gender radios are plain
+   * <input type=radio> + label[for], NOT Angular Material mat-radio-group, each wrapped
+   * in its own single-radio div (div.form-group.custom-radio...) -- radio.closest("div")
+   * stops at that immediate wrapper, so every radio became its own 1-option "group".
+   * The real group boundary is a few levels further up (div.col-lg-4...custom-feild-wrapper,
+   * containing exactly that group's radios and its question text as the first text node) --
+   * found here as the nearest ancestor whose own radio count is more than one but not the
+   * whole page's count (which would merge unrelated groups together). */
+  function findRadioGroupContainer(radio, totalRadioCount) {
+    const matGroup = radio.closest("mat-radio-group, [role='radiogroup']");
+    if (matGroup) return matGroup;
+    let el = radio.parentElement;
+    while (el && el !== document.body) {
+      const count = el.querySelectorAll("input[type=radio]").length;
+      if (count > 1 && count < totalRadioCount) return el;
+      el = el.parentElement;
+    }
+    return radio.closest("div") || radio.parentElement;
+  }
+
   function groupRadios(radios) {
     const groups = new Map(); // container -> radio[]
+    const totalRadioCount = document.querySelectorAll("input[type=radio]").length;
     for (const radio of radios) {
-      const container =
-        radio.closest("mat-radio-group, [role='radiogroup']") || radio.closest("div") || radio.parentElement;
+      const container = findRadioGroupContainer(radio, totalRadioCount);
       if (!groups.has(container)) groups.set(container, []);
       groups.get(container).push(radio);
     }
