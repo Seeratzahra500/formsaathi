@@ -30,6 +30,9 @@ def ensure_schema(conn: psycopg.Connection) -> None:
             )
             """
         )
+        # Added after the table already existed in production, so a plain CREATE TABLE
+        # IF NOT EXISTS above would never add it to existing rows/deployments.
+        cur.execute("ALTER TABLE explain_cache ADD COLUMN IF NOT EXISTS ai_fallback JSONB")
         cur.execute(
             """
             CREATE TABLE IF NOT EXISTS explain_logs (
@@ -55,7 +58,7 @@ def get_cached(conn: psycopg.Connection, portal: str, field_label: str, lang: st
     with conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             """
-            SELECT explanation, example, status, citations
+            SELECT explanation, example, status, citations, ai_fallback
             FROM explain_cache
             WHERE portal = %s AND field_label = %s AND lang = %s
             """,
@@ -69,6 +72,7 @@ def get_cached(conn: psycopg.Connection, portal: str, field_label: str, lang: st
         "example": row["example"],
         "status": row["status"],
         "citations": row["citations"],
+        "ai_fallback": row["ai_fallback"],
     }
 
 
@@ -81,20 +85,23 @@ def put_cached(
     example: str | None,
     status: str,
     citations: list[str],
+    ai_fallback: dict | None = None,
 ) -> None:
     with conn.cursor() as cur:
         cur.execute(
             """
-            INSERT INTO explain_cache (portal, field_label, lang, explanation, example, status, citations)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            INSERT INTO explain_cache (portal, field_label, lang, explanation, example, status, citations, ai_fallback)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT (portal, field_label, lang) DO UPDATE SET
                 explanation = EXCLUDED.explanation,
                 example = EXCLUDED.example,
                 status = EXCLUDED.status,
                 citations = EXCLUDED.citations,
+                ai_fallback = EXCLUDED.ai_fallback,
                 created_at = now()
             """,
-            (portal, field_label, lang, explanation, example, status, json.dumps(citations)),
+            (portal, field_label, lang, explanation, example, status, json.dumps(citations),
+             json.dumps(ai_fallback) if ai_fallback is not None else None),
         )
     conn.commit()
 

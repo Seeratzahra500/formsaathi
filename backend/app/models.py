@@ -14,6 +14,11 @@ class ExplainRequest(BaseModel):
     fields: list[FieldIn]
 
 
+class AiFallback(BaseModel):
+    explanation: str
+    example: str | None = None
+
+
 class ExplainResult(BaseModel):
     label: str
     explanation: str | None
@@ -22,6 +27,7 @@ class ExplainResult(BaseModel):
     citations: list[str]
     cached: bool
     latency_ms: float
+    ai_fallback: AiFallback | None = None
 
 
 class ExplainResponse(BaseModel):

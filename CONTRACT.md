@@ -32,12 +32,21 @@ Response: one entry per input field, same order:
       "status": "Supported",
       "citations": ["hec_profile_manual:p1:100"],
       "cached": false,
-      "latency_ms": 812.3
+      "latency_ms": 812.3,
+      "ai_fallback": null
     }
   ]
 }
 ```
 `lang: "ur"` returns `explanation`/`example` in Urdu (same `status`/`citations`).
+
+`ai_fallback` is `null` whenever `status` is "Supported" or "Partly". When `status` is
+"Not documented" it is either `null` (the model had no reasonable basis to guess) or
+`{"explanation": "...", "example": "..."}` — an ungrounded, English-only, best-effort
+guess from the LLM's general knowledge, never from a HEC source. The UI MUST render it
+visibly separate from `explanation`/`citations`, labelled as an unverified AI guess, never
+merged into the main explanation text — it is not covered by the grounding/hallucination
+guarantees the rest of this contract makes for "Supported"/"Partly".
 Internally this wraps `ingestion/explain.py:explain_field` per field, with a cache
 keyed on `(portal, field_label, lang)` — a hit must skip the model call entirely
 (rubric D5 wants cached vs. uncached latency reported separately).

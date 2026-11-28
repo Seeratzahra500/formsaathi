@@ -67,6 +67,7 @@ def explain(request: ExplainRequest) -> ExplainResponse:
                         citations=cached["citations"],
                         cached=True,
                         latency_ms=latency_ms,
+                        ai_fallback=cached.get("ai_fallback"),
                     )
                 )
                 cache.log_request(
@@ -91,8 +92,8 @@ def explain(request: ExplainRequest) -> ExplainResponse:
 
             # explain_field always computes both languages in one call (see ingestion/explain.py);
             # cache both so a later request for the other language is a cache hit too.
-            cache.put_cached(conn, request.portal, field.label, "en", out["explanation"], out["example"], out["status"], out["citations"])
-            cache.put_cached(conn, request.portal, field.label, "ur", out.get("explanation_ur"), out.get("example_ur"), out["status"], out["citations"])
+            cache.put_cached(conn, request.portal, field.label, "en", out["explanation"], out["example"], out["status"], out["citations"], out.get("ai_fallback"))
+            cache.put_cached(conn, request.portal, field.label, "ur", out.get("explanation_ur"), out.get("example_ur"), out["status"], out["citations"], out.get("ai_fallback"))
 
             if request.lang == "ur":
                 explanation, example = out.get("explanation_ur"), out.get("example_ur")
@@ -108,6 +109,7 @@ def explain(request: ExplainRequest) -> ExplainResponse:
                     citations=out["citations"],
                     cached=False,
                     latency_ms=latency_ms,
+                    ai_fallback=out.get("ai_fallback"),
                 )
             )
             cache.log_request(
