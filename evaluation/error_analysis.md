@@ -119,15 +119,34 @@ group 2's prompt fix, which deliberately narrowed what counts as "Supported"/"Pa
 evidence to stop hallucination, pushed the model toward the safe "Not documented"
 default more often than intended for genuinely partial cases.
 
-**Planned fix:** add explicit examples of a correct "Partly" case to the system
-prompt (currently it only describes the category in words), and re-run this test
-specifically on p01/p02 to check whether that alone fixes it before touching
-anything else.
+**Fix attempted and reverted.** Added a worked example of a correct "Partly" case
+to `SYSTEM_PROMPT` (a passage giving a concrete instruction about the field, e.g.
+"select the appropriate title from the dropdown", should be "Partly" even without
+the specific detail asked for). Re-ran the full 74-question suite to check it:
+
+| | before this attempt | after this attempt |
+|---|---|---|
+| p01 (Title) | Not documented (miss) | **Partly (fixed)** |
+| p02 (Mode of Study) | Not documented (miss, genuine retrieval gap — unaffected either way) | Not documented (miss, unchanged) |
+| Hallucination rate (overall) | 1.4% (1/74) | **8.1% (6/74)** |
+
+p01 was fixed, but the same wording made the model over-apply "Partly" to five
+previously-correct Not-documented items (nd02, nd04, nd05, nd06, nd07, nd09) —
+a 6x increase in hallucination for a 1-question gain, a bad trade for a tool
+where a false "Not documented" is safe and a false "Partly"/"Supported" is not.
+**Reverted** to the original prompt rather than keep a change that made the
+dominant failure mode (hallucination) five times more common. The original
+prompt's SYSTEM_PROMPT is unchanged in the repo; this attempt never got
+committed. Group 6's underlying issue (the model doesn't reserve "Partly"
+consistently) is real and still open, but the fix needs to be narrower than a
+general instructions-count-as-evidence rule — e.g. a worked example paired with
+an explicit *counter*-example of what still isn't enough, rather than loosening
+the rule across the board.
 
 ## Not yet covered
 
 Both test sets are now past the plan's 60+ target (retrieval: 62, explanation: 74).
-Remaining gaps: more "Partly" ground truth beyond the 2 added here (useful now that
-groups 5-6 show the category needs more attention, not less), and the prompt-level
-fix for groups 5-6 above has not yet been applied or re-measured (unlike the
-group-2 fix, which was).
+Remaining gaps: more "Partly" ground truth beyond the 2 added here, and a real
+(not reverted) fix for groups 5-6 — the evaluation harness itself did its job
+here, catching a regression before it reached the repo, which is the point of
+having it.
