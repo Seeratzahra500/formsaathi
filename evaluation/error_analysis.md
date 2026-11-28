@@ -1,24 +1,26 @@
 # Explanation writer: error analysis
 
-Two runs of `evaluate_explanations.py` against the 48-question
-`explanation_test_set.json` (38 Supported + 10 Not-documented items), rubric D4.
-Raw data: `explanation_results.json` (latest run). Both runs are reproducible from
-the repo scripts (no manual editing) — re-run with `git stash` on `ingestion/explain.py`
-to reproduce the "before" numbers if needed.
+Three runs of `evaluate_explanations.py`, growing from the original 48-question
+`explanation_test_set.json` (38 Supported + 10 Not-documented) to 74 (62 Supported +
+10 Not-documented + 2 Partly), rubric D4. Raw data: `explanation_results.json`
+(latest run). All runs are reproducible from the repo scripts (no manual editing).
 
-## Before / after the fixes below
+## Before / after, and at scale
 
-| | v1 (original) | v2 (after both fixes) | no-retrieval baseline (v2) |
-|---|---|---|---|
-| Status accuracy | 85.4% (41/48) | **95.8% (46/48)** | 64.6% (31/48) |
-| Hallucination rate (10 Not-documented items) | 50% (5/10) | **0% (0/10)** | 16.7% |
-| Citation precision (mean, Supported items) | 72.7% | 70.8% | n/a |
+| | v1 (48 q) | v2 (48 q, after both fixes) | v3 (74 q, grown set) | no-retrieval baseline (v3) |
+|---|---|---|---|---|
+| Status accuracy | 85.4% (41/48) | 95.8% (46/48) | **89.2% (66/74)** | 70.3% |
+| Hallucination rate (Not-documented items) | 50% (5/10) | 0% (0/10) | **1.4% (1/74 overall)** | 10.8% |
+| Citation precision (mean, Supported items) | 72.7% | 70.8% | 65.3% | n/a |
 
-The prompt fix (group 2 below) eliminated every hallucination on the Not-documented
-set without needing any threshold or retrieval change. The two remaining misses
-(groups 1a, 1b) are both false negatives — the writer says "Not documented" when a
-source does cover the field — the safe failure direction for a tool that must never
-invent a citation, and only one of the two (1a) is a real, reproducible gap.
+The prompt fix (group 2 below) eliminated hallucination on the original 10
+Not-documented items; growing the test set to 74 questions (24 more Supported
+questions spanning more of the manuals/FAQs, plus 2 new Partly cases) surfaced one
+fresh hallucination (nd06, a case the smaller set never exercised) and 7 total
+misses — accuracy at scale (89.2%) is realistically a bit below the small-set
+number (95.8%), as expected: a bigger, more varied test set finds more real edge
+cases rather than the model getting worse. Every miss except nd06 is a false
+negative (the safe direction).
 
 ## Failures, grouped by cause
 
@@ -90,10 +92,42 @@ baseline helper (the main `explain_field` path already retries once); track the
 real failure/fallback rate per rubric D5 rather than silently treating an error
 as "Not documented."
 
+### 5. [NEW at 74 questions] A fresh hallucination the smaller set never exercised (nd06)
+
+`nd06` ("Is the Postal Code field required in Mailing Address?") came back
+"Partly" with a citation, when the sources genuinely don't state the requirement
+(`field_records.json` itself marks Postal Code's required status as "to confirm").
+This is the same failure *shape* as group 2 (treating a nearby mention as partial
+evidence) resurfacing on a question the original 10-item Not-documented set didn't
+include — exactly why growing the test set matters: a model fix measured as 100%
+on 10 examples was never going to be 100% on 74.
+
+**Planned fix:** the same prompt rule from group 2 should in principle cover this
+case; worth adding 5-10 more Postal-Code-shaped adversarial questions (ones about a
+field whose manual coverage is itself ambiguous/partial, not just absent) to see if
+this is a one-off or a real gap in the current prompt wording.
+
+### 6. The system never produces "Partly" in practice (p01, p02)
+
+Both new, genuinely-grounded "Partly" test cases (Title dropdown options; Mode of
+Study options — in each case the manual names the field/requirement but never
+lists the specific options) came back "Not documented", not "Partly". Combined with
+group 5 (a rare case going the *other* way, "Not documented" material coming back
+"Partly"), the evidence so far is that the model treats "Partly" inconsistently
+rather than reliably reserving it for partial-coverage cases — likely because
+group 2's prompt fix, which deliberately narrowed what counts as "Supported"/"Partly"
+evidence to stop hallucination, pushed the model toward the safe "Not documented"
+default more often than intended for genuinely partial cases.
+
+**Planned fix:** add explicit examples of a correct "Partly" case to the system
+prompt (currently it only describes the category in words), and re-run this test
+specifically on p01/p02 to check whether that alone fixes it before touching
+anything else.
+
 ## Not yet covered
 
-This run only has 10 "Not documented" examples and all 38 "Supported" examples
-came from the retrieval test set (no "Partly" ground truth yet). Before the final
-evaluation, add: (a) more "Partly" examples (fields that are named but only
-half-explained), and (b) grow past 48 toward the 60+ the plan calls for, per
-field in `field_records.json` not yet covered by either test set.
+Both test sets are now past the plan's 60+ target (retrieval: 62, explanation: 74).
+Remaining gaps: more "Partly" ground truth beyond the 2 added here (useful now that
+groups 5-6 show the category needs more attention, not less), and the prompt-level
+fix for groups 5-6 above has not yet been applied or re-measured (unlike the
+group-2 fix, which was).

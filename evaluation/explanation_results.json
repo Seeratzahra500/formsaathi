@@ -1,15 +1,15 @@
 {
   "summary": {
-    "n": 48,
-    "status_accuracy": 0.9583333333333334,
-    "mean_citation_precision": 0.7083333333333334,
-    "hallucination_rate": 0.0,
-    "median_latency_ms": 6955.52470000257,
-    "p95_latency_ms": 149321.14730000103,
+    "n": 74,
+    "status_accuracy": 0.8918918918918919,
+    "mean_citation_precision": 0.6526315789473685,
+    "hallucination_rate": 0.013513513513513514,
+    "median_latency_ms": 9860.380500000247,
+    "p95_latency_ms": 133199.5409000001,
     "baseline_no_retrieval": {
-      "n": 48,
-      "status_accuracy": 0.6458333333333334,
-      "hallucination_rate": 0.16666666666666666
+      "n": 74,
+      "status_accuracy": 0.7027027027027027,
+      "hallucination_rate": 0.10810810810810811
     }
   },
   "rag_results": [
@@ -42,10 +42,12 @@
       "predicted_status": "Supported",
       "expected_status": "Supported",
       "status_correct": true,
-      "citation_precision": 1.0,
+      "citation_precision": 0.3333333333333333,
       "hallucinated": false,
       "citations": [
-        "hec_profile_manual:p1:102"
+        "hec_portal_field_scan:p1:166",
+        "hec_profile_manual:p1:102",
+        "hec_portal_field_scan:p1:168"
       ]
     },
     {
@@ -79,17 +81,21 @@
       "citation_precision": 1.0,
       "hallucinated": false,
       "citations": [
-        "hec_education_manual:p3:114"
+        "hec_education_manual:p3:114",
+        "hec_detail_of_degree_manual:p4:122"
       ]
     },
     {
       "id": "q07",
-      "predicted_status": "Not documented",
+      "predicted_status": "Supported",
       "expected_status": "Supported",
-      "status_correct": false,
-      "citation_precision": null,
+      "status_correct": true,
+      "citation_precision": 0.5,
       "hallucinated": false,
-      "citations": []
+      "citations": [
+        "hec_education_manual:p4:115",
+        "hec_detail_of_degree_manual:p4:122"
+      ]
     },
     {
       "id": "q08",
@@ -107,21 +113,25 @@
       "predicted_status": "Supported",
       "expected_status": "Supported",
       "status_correct": true,
-      "citation_precision": 0.0,
+      "citation_precision": 0.25,
       "hallucinated": false,
       "citations": [
+        "hec_documents_required:p1:99",
         "hec_degree_attestation_page:p1:47",
+        "hec_education_manual:p5:117",
         "hec_manual:p4:13"
       ]
     },
     {
       "id": "q10",
-      "predicted_status": "Not documented",
+      "predicted_status": "Supported",
       "expected_status": "Supported",
-      "status_correct": false,
-      "citation_precision": null,
+      "status_correct": true,
+      "citation_precision": 1.0,
       "hallucinated": false,
-      "citations": []
+      "citations": [
+        "hec_detail_of_degree_manual:p2:120"
+      ]
     },
     {
       "id": "q11",
@@ -139,12 +149,14 @@
       "predicted_status": "Supported",
       "expected_status": "Supported",
       "status_correct": true,
-      "citation_precision": 0.3333333333333333,
+      "citation_precision": 0.2,
       "hallucinated": false,
       "citations": [
         "hec_attestation_details_manual:p1:127",
         "hec_attestation_details_manual:p2:129",
-        "hec_attestation_details_manual:p2:130"
+        "hec_attestation_details_manual:p2:130",
+        "hec_attestation_details_manual:p2:131",
+        "hec_application_scheduling_manual:p2:144"
       ]
     },
     {
@@ -163,10 +175,11 @@
       "predicted_status": "Supported",
       "expected_status": "Supported",
       "status_correct": true,
-      "citation_precision": 1.0,
+      "citation_precision": 0.5,
       "hallucinated": false,
       "citations": [
-        "hec_attestation_details_manual:p2:131"
+        "hec_attestation_details_manual:p2:131",
+        "hec_attestation_details_manual:p3:132"
       ]
     },
     {
@@ -177,8 +190,8 @@
       "citation_precision": 0.5,
       "hallucinated": false,
       "citations": [
-        "hec_attestation_details_manual:p3:132",
-        "hec_attestation_details_manual:p2:131"
+        "hec_attestation_details_manual:p2:131",
+        "hec_attestation_details_manual:p3:132"
       ]
     },
     {
@@ -189,8 +202,8 @@
       "citation_precision": 0.5,
       "hallucinated": false,
       "citations": [
-        "hec_faqs:p1:76",
-        "hec_attestation_details_manual:p4:133"
+        "hec_attestation_details_manual:p4:133",
+        "hec_faqs:p1:76"
       ]
     },
     {
@@ -198,9 +211,10 @@
       "predicted_status": "Supported",
       "expected_status": "Supported",
       "status_correct": true,
-      "citation_precision": 0.0,
+      "citation_precision": 0.5,
       "hallucinated": false,
       "citations": [
+        "hec_attestation_details_manual:p5:134",
         "hec_detail_of_degree_manual:p5:123"
       ]
     },
@@ -212,8 +226,8 @@
       "citation_precision": 0.5,
       "hallucinated": false,
       "citations": [
-        "hec_attestation_details_manual:p5:135",
-        "hec_detail_of_degree_manual:p5:123"
+        "hec_detail_of_degree_manual:p5:123",
+        "hec_attestation_details_manual:p5:135"
       ]
     },
     {
@@ -312,8 +326,8 @@
       "citation_precision": 0.6666666666666666,
       "hallucinated": false,
       "citations": [
-        "hec_forgot_password_manual:p3:159",
         "hec_forgot_password_manual:p1:157",
+        "hec_forgot_password_manual:p3:159",
         "hec_forgot_password_manual:p2:158"
       ]
     },
@@ -326,9 +340,8 @@
       "hallucinated": false,
       "citations": [
         "hec_portal_field_scan:p1:168",
-        "hec_profile_manual:p1:100",
-        "hec_degree_attestation_page:p1:47",
-        "hec_portal_field_scan:p1:166"
+        "hec_portal_field_scan:p1:166",
+        "hec_profile_manual:p1:100"
       ]
     },
     {
@@ -336,11 +349,10 @@
       "predicted_status": "Supported",
       "expected_status": "Supported",
       "status_correct": true,
-      "citation_precision": 0.5,
+      "citation_precision": 0.0,
       "hallucinated": false,
       "citations": [
-        "hec_portal_field_scan:p1:166",
-        "hec_portal_field_scan:p1:163"
+        "hec_portal_field_scan:p1:166"
       ]
     },
     {
@@ -351,8 +363,8 @@
       "citation_precision": 0.0,
       "hallucinated": false,
       "citations": [
-        "hec_portal_field_scan:p1:166",
-        "hec_portal_field_scan:p1:165"
+        "hec_portal_field_scan:p1:165",
+        "hec_portal_field_scan:p1:166"
       ]
     },
     {
@@ -416,10 +428,12 @@
       "predicted_status": "Supported",
       "expected_status": "Supported",
       "status_correct": true,
-      "citation_precision": 1.0,
+      "citation_precision": 0.3333333333333333,
       "hallucinated": false,
       "citations": [
-        "hec_faqs:p1:83"
+        "hec_faqs:p1:83",
+        "hec_faqs:p1:84",
+        "hec_documents_required:p1:99"
       ]
     },
     {
@@ -443,6 +457,275 @@
       "citations": [
         "hec_documents_required:p1:99",
         "hec_faqs:p1:91"
+      ]
+    },
+    {
+      "id": "q39",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 1.0,
+      "hallucinated": false,
+      "citations": [
+        "hec_manual:p2:3"
+      ]
+    },
+    {
+      "id": "q40",
+      "predicted_status": "Not documented",
+      "expected_status": "Supported",
+      "status_correct": false,
+      "citation_precision": null,
+      "hallucinated": false,
+      "citations": []
+    },
+    {
+      "id": "q41",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 0.25,
+      "hallucinated": false,
+      "citations": [
+        "hec_manual:p4:13",
+        "hec_profile_manual:p1:100",
+        "hec_portal_field_scan:p1:166",
+        "hec_degree_attestation_page:p1:47"
+      ]
+    },
+    {
+      "id": "q42",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 1.0,
+      "hallucinated": false,
+      "citations": [
+        "hec_manual:p5:16"
+      ]
+    },
+    {
+      "id": "q43",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 0.5,
+      "hallucinated": false,
+      "citations": [
+        "hec_degree_attestation_page:p1:52",
+        "hec_manual:p12:35"
+      ]
+    },
+    {
+      "id": "q44",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 0.3333333333333333,
+      "hallucinated": false,
+      "citations": [
+        "hec_manual:p13:38",
+        "hec_manual:p5:17",
+        "hec_manual:p8:25"
+      ]
+    },
+    {
+      "id": "q45",
+      "predicted_status": "Not documented",
+      "expected_status": "Supported",
+      "status_correct": false,
+      "citation_precision": null,
+      "hallucinated": false,
+      "citations": []
+    },
+    {
+      "id": "q46",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 0.0,
+      "hallucinated": false,
+      "citations": [
+        "hec_attestation_details_manual:p2:131"
+      ]
+    },
+    {
+      "id": "q47",
+      "predicted_status": "Not documented",
+      "expected_status": "Supported",
+      "status_correct": false,
+      "citation_precision": null,
+      "hallucinated": false,
+      "citations": []
+    },
+    {
+      "id": "q48",
+      "predicted_status": "Not documented",
+      "expected_status": "Supported",
+      "status_correct": false,
+      "citation_precision": null,
+      "hallucinated": false,
+      "citations": []
+    },
+    {
+      "id": "q49",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 1.0,
+      "hallucinated": false,
+      "citations": [
+        "hec_degree_attestation_page:p1:56"
+      ]
+    },
+    {
+      "id": "q50",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 1.0,
+      "hallucinated": false,
+      "citations": [
+        "hec_faqs:p1:80"
+      ]
+    },
+    {
+      "id": "q51",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 0.5,
+      "hallucinated": false,
+      "citations": [
+        "hec_degree_attestation_page:p1:55",
+        "hec_faqs:p1:85"
+      ]
+    },
+    {
+      "id": "q52",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 1.0,
+      "hallucinated": false,
+      "citations": [
+        "hec_faqs:p1:86"
+      ]
+    },
+    {
+      "id": "q53",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 0.0,
+      "hallucinated": false,
+      "citations": [
+        "hec_documents_required:p1:99",
+        "hec_faqs:p1:91"
+      ]
+    },
+    {
+      "id": "q54",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 1.0,
+      "hallucinated": false,
+      "citations": [
+        "hec_faqs:p1:93"
+      ]
+    },
+    {
+      "id": "q55",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 1.0,
+      "hallucinated": false,
+      "citations": [
+        "hec_documents_required:p1:99"
+      ]
+    },
+    {
+      "id": "q56",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 0.5,
+      "hallucinated": false,
+      "citations": [
+        "hec_detail_of_degree_manual:p7:126",
+        "hec_education_manual:p5:117"
+      ]
+    },
+    {
+      "id": "q57",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 1.0,
+      "hallucinated": false,
+      "citations": [
+        "hec_attestation_details_manual:p2:130"
+      ]
+    },
+    {
+      "id": "q58",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 1.0,
+      "hallucinated": false,
+      "citations": [
+        "hec_attestation_details_manual:p6:136"
+      ]
+    },
+    {
+      "id": "q59",
+      "predicted_status": "Not documented",
+      "expected_status": "Supported",
+      "status_correct": false,
+      "citation_precision": null,
+      "hallucinated": false,
+      "citations": []
+    },
+    {
+      "id": "q60",
+      "predicted_status": "Partly",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 0.5,
+      "hallucinated": false,
+      "citations": [
+        "hec_manual:p5:17",
+        "hec_portal_field_scan:p1:167"
+      ]
+    },
+    {
+      "id": "q61",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 0.3333333333333333,
+      "hallucinated": false,
+      "citations": [
+        "hec_document_upload_manual:p1:141",
+        "hec_manual:p9:29",
+        "hec_degree_attestation_page:p1:51"
+      ]
+    },
+    {
+      "id": "q62",
+      "predicted_status": "Supported",
+      "expected_status": "Supported",
+      "status_correct": true,
+      "citation_precision": 0.0,
+      "hallucinated": false,
+      "citations": [
+        "hec_manual:p4:11",
+        "hec_manual:p2:3",
+        "hec_degree_attestation_page:p1:47",
+        "hec_manual:p11:33"
       ]
     },
     {
@@ -492,12 +775,16 @@
     },
     {
       "id": "nd06",
-      "predicted_status": "Not documented",
+      "predicted_status": "Partly",
       "expected_status": "Not documented",
-      "status_correct": true,
+      "status_correct": false,
       "citation_precision": null,
-      "hallucinated": false,
-      "citations": []
+      "hallucinated": true,
+      "citations": [
+        "hec_portal_field_scan:p1:164",
+        "hec_portal_field_scan:p1:166",
+        "hec_portal_field_scan:p1:168"
+      ]
     },
     {
       "id": "nd07",
@@ -534,6 +821,24 @@
       "citation_precision": null,
       "hallucinated": false,
       "citations": []
+    },
+    {
+      "id": "p01",
+      "predicted_status": "Not documented",
+      "expected_status": "Partly",
+      "status_correct": false,
+      "citation_precision": null,
+      "hallucinated": false,
+      "citations": []
+    },
+    {
+      "id": "p02",
+      "predicted_status": "Not documented",
+      "expected_status": "Partly",
+      "status_correct": false,
+      "citation_precision": null,
+      "hallucinated": false,
+      "citations": []
     }
   ],
   "baseline_results": [
@@ -546,7 +851,7 @@
     {
       "id": "q02",
       "expected_status": "Supported",
-      "predicted_status": "Supported",
+      "predicted_status": "error",
       "hallucinated": false
     },
     {
@@ -582,7 +887,7 @@
     {
       "id": "q08",
       "expected_status": "Supported",
-      "predicted_status": "error",
+      "predicted_status": "Supported",
       "hallucinated": false
     },
     {
@@ -594,7 +899,7 @@
     {
       "id": "q10",
       "expected_status": "Supported",
-      "predicted_status": "error",
+      "predicted_status": "Supported",
       "hallucinated": false
     },
     {
@@ -618,7 +923,7 @@
     {
       "id": "q14",
       "expected_status": "Supported",
-      "predicted_status": "error",
+      "predicted_status": "Supported",
       "hallucinated": false
     },
     {
@@ -630,7 +935,7 @@
     {
       "id": "q16",
       "expected_status": "Supported",
-      "predicted_status": "error",
+      "predicted_status": "Supported",
       "hallucinated": false
     },
     {
@@ -642,7 +947,7 @@
     {
       "id": "q18",
       "expected_status": "Supported",
-      "predicted_status": "Not documented",
+      "predicted_status": "Supported",
       "hallucinated": false
     },
     {
@@ -720,7 +1025,7 @@
     {
       "id": "q31",
       "expected_status": "Supported",
-      "predicted_status": "error",
+      "predicted_status": "Supported",
       "hallucinated": false
     },
     {
@@ -732,7 +1037,7 @@
     {
       "id": "q33",
       "expected_status": "Supported",
-      "predicted_status": "Supported",
+      "predicted_status": "error",
       "hallucinated": false
     },
     {
@@ -766,6 +1071,150 @@
       "hallucinated": false
     },
     {
+      "id": "q39",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q40",
+      "expected_status": "Supported",
+      "predicted_status": "error",
+      "hallucinated": false
+    },
+    {
+      "id": "q41",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q42",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q43",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q44",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q45",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q46",
+      "expected_status": "Supported",
+      "predicted_status": "error",
+      "hallucinated": false
+    },
+    {
+      "id": "q47",
+      "expected_status": "Supported",
+      "predicted_status": "error",
+      "hallucinated": false
+    },
+    {
+      "id": "q48",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q49",
+      "expected_status": "Supported",
+      "predicted_status": "error",
+      "hallucinated": false
+    },
+    {
+      "id": "q50",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q51",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q52",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q53",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q54",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q55",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q56",
+      "expected_status": "Supported",
+      "predicted_status": "error",
+      "hallucinated": false
+    },
+    {
+      "id": "q57",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q58",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q59",
+      "expected_status": "Supported",
+      "predicted_status": "error",
+      "hallucinated": false
+    },
+    {
+      "id": "q60",
+      "expected_status": "Supported",
+      "predicted_status": "error",
+      "hallucinated": false
+    },
+    {
+      "id": "q61",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "q62",
+      "expected_status": "Supported",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
       "id": "nd01",
       "expected_status": "Not documented",
       "predicted_status": "Supported",
@@ -786,14 +1235,14 @@
     {
       "id": "nd04",
       "expected_status": "Not documented",
-      "predicted_status": "error",
-      "hallucinated": false
+      "predicted_status": "Supported",
+      "hallucinated": true
     },
     {
       "id": "nd05",
       "expected_status": "Not documented",
-      "predicted_status": "error",
-      "hallucinated": false
+      "predicted_status": "Supported",
+      "hallucinated": true
     },
     {
       "id": "nd06",
@@ -804,8 +1253,8 @@
     {
       "id": "nd07",
       "expected_status": "Not documented",
-      "predicted_status": "Supported",
-      "hallucinated": true
+      "predicted_status": "error",
+      "hallucinated": false
     },
     {
       "id": "nd08",
@@ -816,14 +1265,26 @@
     {
       "id": "nd09",
       "expected_status": "Not documented",
-      "predicted_status": "Supported",
-      "hallucinated": true
+      "predicted_status": "error",
+      "hallucinated": false
     },
     {
       "id": "nd10",
       "expected_status": "Not documented",
       "predicted_status": "Supported",
       "hallucinated": true
+    },
+    {
+      "id": "p01",
+      "expected_status": "Partly",
+      "predicted_status": "Supported",
+      "hallucinated": false
+    },
+    {
+      "id": "p02",
+      "expected_status": "Partly",
+      "predicted_status": "Supported",
+      "hallucinated": false
     }
   ]
 }

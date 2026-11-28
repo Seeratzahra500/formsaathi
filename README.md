@@ -24,11 +24,11 @@ and citation for the focused field. It never fills in or submits the form.
 - [x] Extraction and chunking (169 chunks; OCR kicked in automatically on 2 screenshot-heavy manual pages)
 - [x] Keyword (BM25-style) search over `form_chunks` (`ingestion/search.py`)
 - [x] Embeddings into pgvector (`intfloat/multilingual-e5-small`, 111 chunks)
-- [x] Retrieval test set (38 hand-labelled questions, `evaluation/retrieval_test_set.json`; target 60+)
+- [x] Retrieval test set (62 hand-labelled questions, `evaluation/retrieval_test_set.json` — past the plan's 60+ target)
 - [x] Retrieval evaluation harness (`evaluation/evaluate_retrieval.py`: Recall@3/5, MRR, nDCG@5)
 - [x] Field records and coverage matrix (42 fields, `evaluation/field_records.json`; 64% supported, 12% partly, 24% not documented from current sources)
 - [x] Explanation writer (RAG answer generation with citations, Urdu, confidence gate) — `ingestion/explain.py`, Gemini (`gemini-3.1-flash-lite`)
-- [x] Explanation evaluation harness + first results (48 questions, `evaluation/evaluate_explanations.py`)
+- [x] Explanation evaluation harness + results (74 questions, `evaluation/evaluate_explanations.py` — past the plan's 60+ target)
 - [x] FastAPI backend (`backend/`): `/explain`, `/rules`, `/checklist`, `/email-checklist`, `/match-field` — 11/11 tests passing against the live DB and Gemini key
 - [x] Manual-to-rules compiler (`rules/`): 19 approved rules, 100% functional test pass rate
 - [x] Label-to-field matcher (`backend/app/matcher.py`): exact-match + `multilingual-e5-small` embedding similarity, no training; 62% accuracy / macro-F1 0.58 on a 50-label test set (`evaluation/matcher_test_set.json`) — see backend/README.md for the honest limitations
@@ -43,13 +43,16 @@ Embedding model: `intfloat/multilingual-e5-small` (not BGE-M3 as originally plan
 English/Urdu). `ingest.py index-text` loads chunks without embeddings so keyword search works
 immediately; `ingest.py embed` adds the vector column once the model is downloaded.
 
-### Retrieval evaluation results (seed 38-question test set)
+### Retrieval evaluation results (62-question test set — past the plan's 60+ target)
 
 | method | recall@3 | recall@5 | MRR | nDCG@5 | median latency |
 |---|---|---|---|---|---|
-| keyword (BM25-style, OR-of-terms) | 0.42 | 0.50 | 0.30 | 0.34 | ~0.3-1.2s |
-| **vector only** | **0.84** | **0.87** | **0.73** | **0.75** | ~0.4-0.7s |
-| hybrid (RRF) | 0.68-0.74 | 0.82 | 0.54-0.56 | 0.60-0.61 | ~0.7-1.9s |
+| keyword (BM25-style, OR-of-terms) | 0.40 | 0.53 | 0.32 | 0.36 | ~0.5s |
+| **vector only** | **0.84** | **0.85** | **0.69** | **0.72** | ~0.2s |
+| hybrid (RRF) | 0.71 | 0.82 | 0.53 | 0.60 | ~0.5s |
+
+(Grown from a 38-question seed set, which scored 0.29/0.87/0.82 keyword/vector/hybrid
+recall@5 respectively — the ranking and the vector-only conclusion both held up at scale.)
 
 Keyword search originally used `plainto_tsquery` (AND of every term), which returns zero
 rows whenever even one word in the question is missing from a short chunk — e.g. it missed
@@ -68,21 +71,27 @@ round-trip time (seen anywhere from under 1s to 5-8s/query tonight); re-measure 
 connection before the final submission. Full per-query results:
 `evaluation/retrieval_results.json`.
 
-### Explanation writer evaluation results (48-question test set)
+### Explanation writer evaluation results (74-question test set — past the plan's 60+ target)
 
-After a prompt fix (naming a field is not evidence; the specific fact must be stated):
+62 Supported + 10 Not documented + 2 new, genuinely-grounded Partly cases:
 
 | | RAG (confidence-gated hybrid retrieval) | no-retrieval baseline (same LLM) |
 |---|---|---|
-| Status accuracy | **95.8%** (was 85.4% before the fix) | 64.6% |
-| Hallucination rate (on 10 "Not documented" items) | **0%** (was 50% before the fix) | 16.7% |
-| Citation precision (mean, Supported items) | 70.8% | n/a |
+| Status accuracy | **89.2%** | 70.3% |
+| Hallucination rate | **1.4%** (1/74) | 10.8% |
+| Citation precision (mean, Supported items) | 65.3% | n/a |
 
-The 2 remaining misses (q07, q10) are a genuine retrieval recall gap for those two
-phrasings (confirmed via direct vector-score inspection, not a confidence-gate issue) —
-the safe failure direction, since the writer never invents a citation. Full before/after
-and grouped causes: `evaluation/error_analysis.md`. Full per-question results:
-`evaluation/explanation_results.json`.
+(A smaller 48-question run after the prompt fix below scored 95.8%/0%/70.8% — growing
+the test set to 74 found a fresh hallucination and 2 "Partly" misses the smaller set
+never exercised, which is the point of growing it: a bigger, more varied set finds more
+real edge cases, it doesn't mean the model got worse.) The prompt fix (naming a field is
+not evidence; the specific fact must be stated) eliminated hallucination on the original
+10-item Not-documented set; at 74 questions the system still mostly fails safe (6 of 7
+misses are "Not documented" false negatives), but two new findings are open: one fresh
+hallucination on a question the smaller set didn't cover, and a tendency to collapse
+"Partly" into "Not documented" rather than use the middle category reliably. Full
+before/after, all 6 grouped causes, and planned fixes: `evaluation/error_analysis.md`.
+Full per-question results: `evaluation/explanation_results.json`.
 
 ## Setup (ingestion)
 

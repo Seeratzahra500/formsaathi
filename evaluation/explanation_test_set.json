@@ -1,5 +1,5 @@
 {
-  "_readme": "Explanation-writer test set (rubric D1/D2/D3): 38 questions reused from retrieval_test_set.json (expected_status Supported, expected_citation_candidates = hand-labelled relevant chunk_ids) plus 10 new questions about fields field_records.json marks Not documented, to test the confidence gate and hallucination rate. expected_citation_candidates for a Supported question is the set any correct citation should be drawn from, not a required exact match (the writer may legitimately cite a subset). Run evaluate_explanations.py to score status accuracy, citation precision, and the no-retrieval baseline.",
+  "_readme": "Explanation-writer test set (rubric D1/D2/D3), grown to 74 questions: 62 Supported (from the grown retrieval_test_set.json), 10 Not documented, and 2 Partly (title and mode_of_study dropdowns -- the manual names the field/requirement but never lists its options, a genuine partial-coverage case). expected_citation_candidates for a Supported question is the set any correct citation should be drawn from, not a required exact match. Run evaluate_explanations.py to score status accuracy, citation precision, and the no-retrieval baseline.",
   "items": [
     {
       "id": "q01",
@@ -310,6 +310,198 @@
       ]
     },
     {
+      "id": "q39",
+      "question": "What documents should I have ready before starting an application?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_manual:p2:3"
+      ]
+    },
+    {
+      "id": "q40",
+      "question": "What are the password requirements for creating an account?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_manual:p4:10"
+      ]
+    },
+    {
+      "id": "q41",
+      "question": "What do I enter in the Personal Information section?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_manual:p4:13"
+      ]
+    },
+    {
+      "id": "q42",
+      "question": "What address details do I need to provide on the portal?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_manual:p5:16"
+      ]
+    },
+    {
+      "id": "q43",
+      "question": "How do I pay the attestation fee?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_manual:p12:35"
+      ]
+    },
+    {
+      "id": "q44",
+      "question": "What should I do if my education record isn't appearing?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_manual:p13:38"
+      ]
+    },
+    {
+      "id": "q45",
+      "question": "What document types are available for attestation?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_degree_attestation_page:p1:49"
+      ]
+    },
+    {
+      "id": "q46",
+      "question": "How much does it cost to attest one document?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_degree_attestation_page:p1:52"
+      ]
+    },
+    {
+      "id": "q47",
+      "question": "What does HEC check during scrutiny of an application?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_degree_attestation_page:p1:54"
+      ]
+    },
+    {
+      "id": "q48",
+      "question": "Can I get a photocopy of my degree attested?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_degree_attestation_page:p1:55"
+      ]
+    },
+    {
+      "id": "q49",
+      "question": "What happens if I submit a fake document?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_degree_attestation_page:p1:56"
+      ]
+    },
+    {
+      "id": "q50",
+      "question": "Does HEC attest Matric and Intermediate certificates?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_faqs:p1:80"
+      ]
+    },
+    {
+      "id": "q51",
+      "question": "Does HEC attest foreign degrees?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_faqs:p1:85"
+      ]
+    },
+    {
+      "id": "q52",
+      "question": "Does HEC attest Bonafide Student Certificates?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_faqs:p1:86"
+      ]
+    },
+    {
+      "id": "q53",
+      "question": "Can I get my documents attested if my name changed after marriage?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_faqs:p1:90"
+      ]
+    },
+    {
+      "id": "q54",
+      "question": "How do I know my application has actually been submitted?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_faqs:p1:93"
+      ]
+    },
+    {
+      "id": "q55",
+      "question": "What documents are required when applying by courier service?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_documents_required:p1:99"
+      ]
+    },
+    {
+      "id": "q56",
+      "question": "What must match between my CNIC and my educational documents before Equivalence Details?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_detail_of_degree_manual:p7:126"
+      ]
+    },
+    {
+      "id": "q57",
+      "question": "Is there an extra fee for Normal mode attestation?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_attestation_details_manual:p2:130"
+      ]
+    },
+    {
+      "id": "q58",
+      "question": "Can I enter a photocopy count if the original document count is zero?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_attestation_details_manual:p6:136"
+      ]
+    },
+    {
+      "id": "q59",
+      "question": "What do I do after finishing Equivalence Details if I have more than one degree?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_equivalence_details_manual:p2:140"
+      ]
+    },
+    {
+      "id": "q60",
+      "question": "Are the Qualification Details fields required on the Detail of Degree(s) tab?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_portal_field_scan:p1:167"
+      ]
+    },
+    {
+      "id": "q61",
+      "question": "What should I check before uploading my documents?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_manual:p9:29"
+      ]
+    },
+    {
+      "id": "q62",
+      "question": "What must I do before submitting my application?",
+      "expected_status": "Supported",
+      "expected_citation_candidates": [
+        "hec_degree_attestation_page:p1:51"
+      ]
+    },
+    {
       "id": "nd01",
       "question": "Is a Middle Name required and what format should it be in?",
       "expected_status": "Not documented",
@@ -367,6 +559,18 @@
       "id": "nd10",
       "question": "What validation applies to the Majors field?",
       "expected_status": "Not documented",
+      "expected_citation_candidates": []
+    },
+    {
+      "id": "p01",
+      "question": "What title options are available in the Title dropdown?",
+      "expected_status": "Partly",
+      "expected_citation_candidates": []
+    },
+    {
+      "id": "p02",
+      "question": "What are the available Mode of Study options?",
+      "expected_status": "Partly",
       "expected_citation_candidates": []
     }
   ]
