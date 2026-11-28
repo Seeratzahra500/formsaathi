@@ -32,7 +32,7 @@ and citation for the focused field. It never fills in or submits the form.
 - [x] FastAPI backend (`backend/`): `/explain`, `/rules`, `/checklist`, `/email-checklist`, `/match-field` — 11/11 tests passing against the live DB and Gemini key
 - [x] Manual-to-rules compiler (`rules/`): 19 approved rules, 100% functional test pass rate
 - [x] Label-to-field matcher (`backend/app/matcher.py`): exact-match + `multilingual-e5-small` embedding similarity, no training; 62% accuracy / macro-F1 0.58 on a 50-label test set (`evaluation/matcher_test_set.json`) — see backend/README.md for the honest limitations
-- [x] Chrome extension (`extension/`): field detection, side panel, checks engine — built, not yet verified against the live authenticated HEC form
+- [x] Chrome extension (`extension/`): field detection, side panel, checks engine — Personal Details tab verified against the live, authenticated HEC form (required-marker and section detection confirmed correct; a real radio-group bug found and fixed — see extension/README.md); other tabs still unverified
 - [x] Companion site (`companion/`): static demo + dashboard + coverage/rules browser
 - [x] Full 13-section proposal + AI tool declaration, drafted as a Claude Docs artifact
 - [x] Prompt-injection safety tests: 12/12 passed against the real pipeline (`evaluation/injection_test_set.json` / `evaluate_injection.py`) — the confidence gate itself turned out to be the first line of defense, since most attack-shaped labels don't resemble a real field closely enough to ever reach the model

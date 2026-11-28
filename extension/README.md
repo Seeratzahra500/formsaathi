@@ -88,15 +88,38 @@ Manifest V3, no build step (plain JS with JSDoc types) — load it unpacked as-i
    DevTools for `background.js`; the page's own DevTools console shows
    `content.js`'s `console.warn` output if the backend is unreachable.
 
-## Blocker: not tested against the live, authenticated HEC form
+## Verified against the live, authenticated HEC form (2026-11-28)
 
-This fork had no HEC account credentials and no browser automation access to
-`eservices.hec.gov.pk` (which requires sign-in), so the field-detection logic
-above is built directly from the DOM structure your own
-`HEC_Portal_Field_Scan_Results.md` scan already documented — not verified
-against the live, rendered page with real Angular Material markup in a
-browser. Please load it unpacked and actually click through the real form
-before the demo: the radio-group question detection and the Material
-required-marker lookup (`.mat-mdc-form-field-required-marker`) are the two
-most likely spots to need a selector tweak once you see the real DOM, since
-Angular Material's exact class names can vary by version.
+Signed in to `eservices.hec.gov.pk` and inspected the real Personal Details
+form's DOM directly (read-only — no typing, no submitting). Three findings:
+
+- **Required-marker lookup confirmed correct as-is.**
+  `.mat-mdc-form-field-required-marker` correctly reports required/optional
+  for every text/dropdown field (Title, First Name, Last Name, Date of Birth,
+  Father Name, Address, Country, City, District all required; Middle Name,
+  Postal Code optional). No change needed.
+- **Section/heading detection confirmed correct as-is.** `findSection`'s real
+  `HEADING_SELECTOR` only ever matches clean headings on this page ("Personal
+  Info", "Contact Info", "Mailing Address", "Nationality Info"), exactly
+  matching `evaluation/field_records.json`'s `section` values. (A broader,
+  exploratory DOM query during this check also turned up an unrelated
+  "info"-prefixed modal title — a false alarm, since `content.js`'s actual
+  selector never matches that element.)
+- **Radio-group container detection — found and fixed a real bug.** HEC's
+  Marital Status / Gender radios are plain `<input type=radio>` +
+  `label[for]` (not Angular Material at all), each wrapped in its own
+  single-radio `div`. `groupRadios()`'s old fallback (`radio.closest("div")`)
+  stopped at that immediate 1-radio wrapper, so every radio became its own
+  singleton "group" instead of grouping Single/Married and Male/Female/Other
+  together. Fixed by walking up to the nearest ancestor whose own radio count
+  is more than one but less than the page's total radio count — verified by
+  running the corrected logic directly against the live page: it now
+  produces exactly "Marital Status" (Single, Married) and "Gender" (Male,
+  Female, Other).
+
+**Still not verified live:** the Detail of Degree(s), Attestation Details,
+Document Upload and Verify Details tabs (only Personal Details was checked
+this pass), the full help-icon/side-panel UI (checked the DOM structure the
+JS depends on, not the rendered extension itself — loading it unpacked and
+clicking through is still worth doing), and the checks engine against real
+approved rules.
