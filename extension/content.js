@@ -123,9 +123,21 @@
 
   function isElementVisible(el) {
     if (!(el instanceof HTMLElement)) return false;
-    if (el.offsetParent !== null) return true;
+    // HEC's wizard hides inactive steps' duplicate fields by setting display:none on an
+    // ANCESTOR container, not the field itself. getComputedStyle(el).display only ever
+    // reflects the element's OWN specified value, never an ancestor's — so the old
+    // fallback (offsetParent === null -> check the element's own display/visibility)
+    // reported a descendant of a display:none ancestor as "visible", which let a hidden
+    // duplicate "claim" a field's key in scanFields() before the real, visible copy was
+    // ever reached. checkVisibility() is ancestor-aware and gets this right directly.
+    if (typeof el.checkVisibility === "function") {
+      return el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true });
+    }
     const style = window.getComputedStyle(el);
-    return style.display !== "none" && style.visibility !== "hidden";
+    if (style.display === "none" || style.visibility === "hidden") return false;
+    if (el.offsetParent !== null) return true;
+    // offsetParent is null for position:fixed elements even when genuinely visible.
+    return style.position === "fixed";
   }
 
   function hasRequiredMarker(el, rawLabelText) {
