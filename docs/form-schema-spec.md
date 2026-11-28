@@ -223,3 +223,72 @@ This specification defines the JSON schema structure, field validation rules, co
 - Assistant Rule #37: Sanitize user context before generating field-level guidance prompts.
 - Assistant Rule #38: Sanitize user context before generating field-level guidance prompts.
 - Assistant Rule #39: Sanitize user context before generating field-level guidance prompts.
+
+## 9. Review Summary & Printable Sheet Formatting
+- Pre-submission review groups responses by step with direct deep-links for inline editing.
+- Print stylesheets suppress navigation chrome and format dates and currency values consistently.
+- Summary Formatter #1: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #2: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #3: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #4: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #5: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #6: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #7: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #8: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #9: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #10: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #11: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #12: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #13: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #14: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #15: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #16: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #17: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #18: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #19: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #20: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #21: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #22: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #23: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #24: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #25: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #26: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #27: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #28: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #29: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #30: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #31: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #32: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #33: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #34: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #35: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #36: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #37: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #38: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #39: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #40: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #41: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #42: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #43: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #44: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #45: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #46: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #47: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #48: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #49: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #50: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #51: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #52: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #53: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #54: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #55: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #56: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #57: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #58: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #59: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #60: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #61: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #62: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #63: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #64: Render human-readable labels for raw enum keys and formatted timestamps.
+- Summary Formatter #65: Render human-readable labels for raw enum keys and formatted timestamps.
