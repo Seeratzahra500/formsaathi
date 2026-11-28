@@ -23,11 +23,12 @@ import explain as explain_mod
 
 _local = threading.local()
 
-# Rough placeholder, same order of magnitude as other "flash-lite" tier models.
-# Replace with the real published rate once available; everything that reads
-# approx_cost_usd treats it as an estimate, not a billing-accurate figure.
-APPROX_USD_PER_1K_PROMPT_TOKENS = 0.0001
-APPROX_USD_PER_1K_COMPLETION_TOKENS = 0.0004
+# Google's published gemini-3.1-flash-lite standard-tier rate (ai.google.dev/pricing,
+# checked 2026-11-28): $0.25 / 1M input tokens, $1.50 / 1M output tokens (text).
+# Cached input is $0.025 / 1M -- not modeled separately here since our own
+# explain_cache already skips the LLM call entirely on a hit, which is cheaper still.
+APPROX_USD_PER_1K_PROMPT_TOKENS = 0.00025
+APPROX_USD_PER_1K_COMPLETION_TOKENS = 0.0015
 
 
 def reset() -> None:

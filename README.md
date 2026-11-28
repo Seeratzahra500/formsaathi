@@ -35,6 +35,8 @@ and citation for the focused field. It never fills in or submits the form.
 - [x] Chrome extension (`extension/`): field detection, side panel, checks engine — built, not yet verified against the live authenticated HEC form
 - [x] Companion site (`companion/`): static demo + dashboard + coverage/rules browser
 - [x] Full 13-section proposal + AI tool declaration, drafted as a Claude Docs artifact
+- [x] Prompt-injection safety tests: 12/12 passed against the real pipeline (`evaluation/injection_test_set.json` / `evaluate_injection.py`) — the confidence gate itself turned out to be the first line of defense, since most attack-shaped labels don't resemble a real field closely enough to ever reach the model
+- [x] Real `gemini-3.1-flash-lite` pricing looked up ($0.25/M input, $1.50/M output tokens, ai.google.dev) and wired into `backend/app/metrics.py`'s cost tracking, replacing the earlier placeholder
 
 Embedding model: `intfloat/multilingual-e5-small` (not BGE-M3 as originally planned — BGE-M3's
 2.2GB download stalled repeatedly on this network; e5-small is smaller and still multilingual
