@@ -1,0 +1,316 @@
+{
+  "items_in_both_sheets": 40,
+  "criteria": {
+    "status_correct": {
+      "n_rated_by_both": 40,
+      "percent_agreement": 100.0,
+      "cohens_kappa": 1.0,
+      "kappa_type": "unweighted",
+      "interpretation": "almost perfect",
+      "percent_within_one_point": null,
+      "mean_rater_A": null,
+      "mean_rater_B": null,
+      "label_counts_A": {
+        "Y": 38,
+        "N": 2
+      },
+      "label_counts_B": {
+        "Y": 38,
+        "N": 2
+      },
+      "disagreements": []
+    },
+    "correctness": {
+      "n_rated_by_both": 28,
+      "percent_agreement": 85.7,
+      "cohens_kappa": 0.44,
+      "kappa_type": "quadratic-weighted",
+      "interpretation": "moderate",
+      "percent_within_one_point": 100.0,
+      "mean_rater_A": 1.79,
+      "mean_rater_B": 1.93,
+      "label_counts_A": {
+        "2": 22,
+        "1": 6
+      },
+      "label_counts_B": {
+        "2": 26,
+        "1": 2
+      },
+      "disagreements": [
+        {
+          "item_id": "E17",
+          "rater_A": "1",
+          "rater_B": "2"
+        },
+        {
+          "item_id": "E28",
+          "rater_A": "1",
+          "rater_B": "2"
+        },
+        {
+          "item_id": "E35",
+          "rater_A": "1",
+          "rater_B": "2"
+        },
+        {
+          "item_id": "E39",
+          "rater_A": "1",
+          "rater_B": "2"
+        }
+      ]
+    },
+    "groundedness": {
+      "n_rated_by_both": 28,
+      "percent_agreement": 100.0,
+      "cohens_kappa": 1.0,
+      "kappa_type": "quadratic-weighted",
+      "interpretation": "almost perfect",
+      "percent_within_one_point": 100.0,
+      "mean_rater_A": 1.86,
+      "mean_rater_B": 1.86,
+      "label_counts_A": {
+        "2": 25,
+        "0": 1,
+        "1": 2
+      },
+      "label_counts_B": {
+        "2": 25,
+        "0": 1,
+        "1": 2
+      },
+      "disagreements": []
+    },
+    "clarity": {
+      "n_rated_by_both": 40,
+      "percent_agreement": 52.5,
+      "cohens_kappa": 0.309,
+      "kappa_type": "quadratic-weighted",
+      "interpretation": "fair",
+      "percent_within_one_point": 100.0,
+      "mean_rater_A": 4.38,
+      "mean_rater_B": 4.85,
+      "label_counts_A": {
+        "4": 21,
+        "5": 17,
+        "3": 2
+      },
+      "label_counts_B": {
+        "5": 34,
+        "4": 6
+      },
+      "disagreements": [
+        {
+          "item_id": "E01",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E02",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E03",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E07",
+          "rater_A": "3",
+          "rater_B": "4"
+        },
+        {
+          "item_id": "E08",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E11",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E13",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E17",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E20",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E24",
+          "rater_A": "3",
+          "rater_B": "4"
+        },
+        {
+          "item_id": "E27",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E28",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E30",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E31",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E32",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E35",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E37",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E38",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E39",
+          "rater_A": "4",
+          "rater_B": "5"
+        }
+      ]
+    },
+    "urdu_quality": {
+      "n_rated_by_both": 25,
+      "percent_agreement": 24.0,
+      "cohens_kappa": 0.021,
+      "kappa_type": "quadratic-weighted",
+      "interpretation": "slight",
+      "percent_within_one_point": 100.0,
+      "mean_rater_A": 4.2,
+      "mean_rater_B": 4.96,
+      "label_counts_A": {
+        "4": 20,
+        "5": 5
+      },
+      "label_counts_B": {
+        "4": 1,
+        "5": 24
+      },
+      "disagreements": [
+        {
+          "item_id": "E02",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E04",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E05",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E09",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E14",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E15",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E16",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E17",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E19",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E21",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E24",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E25",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E26",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E27",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E28",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E29",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E33",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E35",
+          "rater_A": "4",
+          "rater_B": "5"
+        },
+        {
+          "item_id": "E37",
+          "rater_A": "4",
+          "rater_B": "5"
+        }
+      ]
+    }
+  }
+}

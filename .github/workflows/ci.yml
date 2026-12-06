@@ -17,6 +17,10 @@ jobs:
       - name: Run functional tests
         working-directory: rules
         run: python run_functional_tests.py
+      - name: Human-evaluation agreement calculator tests
+        run: |
+          pip install pytest
+          python -m pytest -q evaluation/human_eval
       - name: Require 100% pass rate
         run: |
           python - <<'PY'
