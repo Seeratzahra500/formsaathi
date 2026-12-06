@@ -8,6 +8,9 @@ python3 evaluation/human_eval/agreement.py evaluation/human_eval/ratings/rater_A
 ```
 Raw output: `human_eval_results.json`. No LLM-as-judge was used.
 
+**Provenance.** Both raters are people outside the project team. The team collected the sheets and attests that the
+ratings were made by hand by those two people, working separately. The sheets are stored unedited.
+
 ## Agreement
 
 | Criterion | n | % exact | % within 1 point | Cohen's kappa | Reading |
