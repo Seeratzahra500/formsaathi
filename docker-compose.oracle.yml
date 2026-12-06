@@ -1,0 +1,33 @@
+# Production override for the Oracle Cloud VM. Use it together with the base file:
+#   docker compose -f docker-compose.yml -f docker-compose.oracle.yml up -d --build
+# Adds Caddy for HTTPS and stops publishing the backend/companion ports directly,
+# so the only way in from outside is through Caddy on 80/443.
+# See docs/DEPLOYMENT_ORACLE.md for the full setup.
+services:
+  backend:
+    ports: !reset []
+
+  companion:
+    ports: !reset []
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      FS_API_DOMAIN: ${FS_API_DOMAIN:?set FS_API_DOMAIN in .env}
+      FS_SITE_DOMAIN: ${FS_SITE_DOMAIN:?set FS_SITE_DOMAIN in .env}
+    volumes:
+      - ./deploy/oracle/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - companion
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

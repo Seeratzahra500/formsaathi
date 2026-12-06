@@ -1,0 +1,14 @@
+# Caddy reverse proxy for the Oracle VM deployment.
+# Caddy gets and renews Let's Encrypt HTTPS certificates for both names on its own;
+# ports 80 and 443 must be reachable from the internet for that to work.
+# The two names come from .env (FS_API_DOMAIN, FS_SITE_DOMAIN).
+
+{$FS_API_DOMAIN} {
+	encode gzip
+	reverse_proxy backend:8000
+}
+
+{$FS_SITE_DOMAIN} {
+	encode gzip
+	reverse_proxy companion:80
+}
