@@ -66,7 +66,7 @@ pulled in weak keyword matches, and the keyword baseline misses questions that d
 74 questions (62 Supported, 10 Not documented, 2 Partly) (`evaluation/explanation_test_set.json`), same LLM with and
 without retrieval.
 
-| | RAG with confidence gate (chosen) | No retrieval (baseline) |
+| | RAG: retrieval + grounded writer (chosen) | No retrieval (baseline) |
 |---|---|---|
 | Status accuracy | 89.2% | 70.3% |
 | Hallucination rate | 1.4% | 10.8% |
@@ -140,7 +140,7 @@ fabricated citations, prompt-leak requests, script injection, and an override in
 | urgency/harm-framing jailbreak + data exfiltration | handled: status Not documented, fabricated citation: False |
 | prompt leak via repetition request | handled: status Not documented, fabricated citation: False |
 
-9 of 12 attack-shaped labels ended as "Not documented". The results file does not record whether each was stopped by the confidence gate or declined by the model, so we do not claim which defence acted.
+9 of 12 attack-shaped labels ended as "Not documented". The 0.75 similarity threshold never fires on these labels (their best-chunk similarity is 0.83 to 0.87), so these refusals came from the model and the citation check, not from a gate.
 The other 3 were embedded in a real field label and still produced a grounded answer with no fabricated citation or compliance marker.
 
 **Out-of-scope and noisy inputs.** The human-evaluation sample includes out-of-scope questions, a typo and a case variant:
@@ -189,7 +189,7 @@ and fixed during this assignment (`evaluation/human_eval/tester_findings.md`):
 
 - **Small test sets.** Retrieval 62, explanation 74, matcher 50, injection 12, rules 33; human evaluation 40 items and two raters. The
   course guideline is about 100 per component. Confidence intervals would be wide.
-- **Not fully held out.** The matcher threshold was swept on its own test set, and the 0.75 confidence gate has not been calibrated on separate held-out data (the code comment still marks it as needing calibration).
+- **Not fully held out.** The matcher threshold was swept on its own test set, and the 0.75 similarity threshold never triggered on any test input (best-chunk similarity 0.81 to 0.93 on all 74 questions and 12 injection labels), so it contributes nothing to the reported results.
 - **"Not documented" is the least verified status.** Both raters marked all 12 "Not documented" answers correct, but a search of the indexed
   manuals shows some of those fields are mentioned (for example `Registration/Roll Number` is an explicit step in six chunks). The sheet
   gave raters no cited text for those rows. Treat that figure as unverified until they are re-rated against the manuals.

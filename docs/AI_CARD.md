@@ -12,8 +12,8 @@ evaluation sets are small (see the data-size note in each entry) and the numbers
 | **Data** | 15 HEC sources (4 web pages, 10 section manuals including the 100-page portal manual, a field-scan document), 394 chunks; 233 chunks of at least 20 words are embedded. Source hashes are recorded. |
 | **Evaluation** | 62 hand-labelled questions (`evaluation/retrieval_test_set.json`, results in `retrieval_results.json`). **Vector only: recall@3 0.84, recall@5 0.85, MRR 0.69, nDCG@5 0.72.** Alternatives: keyword (OR-of-terms) 0.40 / 0.53 / 0.32 / 0.36; hybrid (RRF) 0.71 / 0.82 / 0.53 / 0.60. Vector-only was chosen. |
 | **Limitations** | Small test set (62). Some manual text is OCR output and reads poorly (page-number noise, merged lines). Retrieval is sensitive to label wording (typos, apostrophes), and does not normalise labels. A quantized ONNX build of this model gave 90.6% nearest-neighbour agreement with the torch vectors in a side test, so the stored vectors are specific to the exact runtime. |
-| **Risks** | Retrieving a plausible but wrong passage and letting the writer build an answer on it. |
-| **Safeguards** | A confidence gate: below cosine 0.75 the writer is not called. Citations are returned with every answer so users can check the source. |
+| **Risks** | Retrieving a plausible but wrong passage and letting the writer build an answer on it. Retrieval always returns something: even a nonsense label retrieves passages with similarity around 0.84. |
+| **Safeguards** | Citations are returned with every answer so users can check the source. A similarity threshold (cosine 0.75) exists in the code but is **not effective**: on the 74 test questions and 12 injection labels the best chunk always scored 0.81 to 0.93 (undocumented questions 0.81 to 0.86), so it never blocked a request. Refusals come from the writer model and the citation check. |
 
 ## 2. Explanation writer: Gemini `gemini-3.1-flash-lite`
 

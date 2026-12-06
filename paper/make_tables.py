@@ -1,4 +1,4 @@
-"""Write paper/tables_generated.tex from the committed result files, so every number in the paper's tables is traceable.
+"""Write paper/overleaf/tables_generated.tex from the committed result files, so every number in the paper's tables is traceable.
 
     python3 paper/make_tables.py
 """
@@ -25,7 +25,7 @@ rows = "\n".join(
 )
 out.append("\\newcommand{\\tabRetrieval}{\\begin{tabular}{lcccc}\\toprule Method & R@3 & R@5 & MRR & nDCG@5 \\\\ \\midrule\n" + rows + "\n\\bottomrule\\end{tabular}}")
 b = exp["baseline_no_retrieval"]
-out.append("\\newcommand{\\tabExplain}{\\begin{tabular}{lcc}\\toprule & RAG + gate & No retrieval \\\\ \\midrule\n"
+out.append("\\newcommand{\\tabExplain}{\\begin{tabular}{lcc}\\toprule & RAG & No retrieval \\\\ \\midrule\n"
            f"Status accuracy & {pc(exp['status_accuracy'])} & {pc(b['status_accuracy'])} \\\\\n"
            f"Hallucination rate & {pc(exp['hallucination_rate'])} & {pc(b['hallucination_rate'])} \\\\\n"
            f"Citation precision & {pc(exp['mean_citation_precision'])} & -- \\\\\n"
@@ -44,5 +44,5 @@ out.append("\\newcommand{\\tabPerf}{\\begin{tabular}{lccc}\\toprule Request type
            "\\bottomrule\\end{tabular}}")
 out.append(f"\\newcommand{{\\costMean}}{{{perf['cost_per_llm_request_usd']['mean'] * 100:.2f}}}  % US cents per LLM-backed request")
 out.append(f"\\newcommand{{\\perfRequests}}{{{perf['requests']}}}")
-(ROOT / "paper/tables_generated.tex").write_text("\n".join(out) + "\n", encoding="utf-8")
-print("[ok] wrote paper/tables_generated.tex")
+(ROOT / "paper/overleaf/tables_generated.tex").write_text("\n".join(out) + "\n", encoding="utf-8")
+print("[ok] wrote paper/overleaf/tables_generated.tex")

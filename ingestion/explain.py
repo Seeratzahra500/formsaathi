@@ -35,7 +35,7 @@ import search
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
 
-CONFIDENCE_THRESHOLD = 0.75  # cosine similarity on the top hybrid/vector hit; needs calibration against the eval set
+CONFIDENCE_THRESHOLD = 0.75  # cosine similarity on the top hybrid/vector hit. MEASURED: never binds with e5 (every test query scores 0.81-0.93, undocumented ones 0.81-0.86), so it does not gate anything
 TOP_K = 5
 GEMINI_MODEL = "gemini-3.1-flash-lite"
 

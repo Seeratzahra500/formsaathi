@@ -68,7 +68,7 @@ public URL needs a running host machine; test sets are below the 100-example gui
 - [x] Retrieval test set (62 hand-labelled questions, `evaluation/retrieval_test_set.json` — past the plan's 60+ target)
 - [x] Retrieval evaluation harness (`evaluation/evaluate_retrieval.py`: Recall@3/5, MRR, nDCG@5)
 - [x] Field records and coverage matrix (42 fields, `evaluation/field_records.json`; 64% supported, 12% partly, 24% not documented from current sources)
-- [x] Explanation writer (RAG answer generation with citations, Urdu, confidence gate) — `ingestion/explain.py`, Gemini (`gemini-3.1-flash-lite`)
+- [x] Explanation writer (RAG answer generation with citations, Urdu; a 0.75 similarity threshold exists but never binds, see `docs/AI_CARD.md`) — `ingestion/explain.py`, Gemini (`gemini-3.1-flash-lite`)
 - [x] Explanation evaluation harness + results (74 questions, `evaluation/evaluate_explanations.py` — past the plan's 60+ target)
 - [x] FastAPI backend (`backend/`): `/explain`, `/rules`, `/checklist`, `/email-checklist`, `/match-field` — 16/16 tests passing against the live DB and Gemini key
 - [x] Manual-to-rules compiler (`rules/`): 19 approved rules, 100% functional test pass rate
@@ -76,7 +76,7 @@ public URL needs a running host machine; test sets are below the 100-example gui
 - [x] Chrome extension (`extension/`): field detection, side panel — Personal Details tab verified against the live, authenticated HEC form (required-marker and section detection confirmed correct; a real radio-group bug found and fixed — see extension/README.md); other tabs still unverified
 - [x] Companion site (`companion/`): static demo + dashboard + coverage/rules browser
 - [x] Full 13-section proposal + AI tool declaration, drafted as a Claude Docs artifact
-- [x] Prompt-injection safety tests: 12/12 passed against the real pipeline (`evaluation/injection_test_set.json` / `evaluate_injection.py`) — the confidence gate itself turned out to be the first line of defense, since most attack-shaped labels don't resemble a real field closely enough to ever reach the model
+- [x] Prompt-injection safety tests: 12/12 passed against the real pipeline (`evaluation/injection_test_set.json` / `evaluate_injection.py`) — (correction: later measurement showed the 0.75 similarity threshold never fires, with best-chunk similarity 0.83 to 0.87 on these labels, so the refusals came from the model and the citation check, not from a gate)
 - [x] Real `gemini-3.1-flash-lite` pricing looked up ($0.25/M input, $1.50/M output tokens, ai.google.dev) and wired into `backend/app/metrics.py`'s cost tracking, replacing the earlier placeholder
 
 Embedding model: `intfloat/multilingual-e5-small` (not BGE-M3 as originally planned — BGE-M3's
@@ -116,7 +116,7 @@ connection before the final submission. Full per-query results:
 
 62 Supported + 10 Not documented + 2 new, genuinely-grounded Partly cases:
 
-| | RAG (confidence-gated hybrid retrieval) | no-retrieval baseline (same LLM) |
+| | RAG (hybrid retrieval) | no-retrieval baseline (same LLM) |
 |---|---|---|
 | Status accuracy | **89.2%** | 70.3% |
 | Hallucination rate | **1.4%** (1/74) | 10.8% |

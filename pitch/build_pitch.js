@@ -83,7 +83,7 @@ const circle = (slide, x, y, d, fill, label, name) => {
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
   s.addText("Grounded, then checked", { placeholder: "title" });
-  const steps = ["Retrieve the closest manual passages", "Gate: stop if the match is weak", "Write from those passages only", "Validate every citation"];
+  const steps = ["Retrieve the closest manual passages", "Write from those passages only", "Decline if they do not answer it", "Validate every citation"];
   steps.forEach((t, i) => {
     const y = 1.4 + i * 0.85;
     card(s, 0.5, y, 4.1, 0.7, i % 2 ? C.background2 : C.background2, `Step ${i + 1}`);
@@ -91,7 +91,7 @@ const circle = (slide, x, y, d, fill, label, name) => {
     T(s, t, { x: 1.25, y, w: 3.25, h: 0.7, fontSize: 14, valign: "middle" });
   });
   s.addChart(pres.charts.BAR, [
-    { name: "FormSaathi (retrieval + gate)", labels: ["Status accuracy", "Hallucination rate"], values: [89.2, 1.4] },
+    { name: "FormSaathi (retrieval + grounding)", labels: ["Status accuracy", "Hallucination rate"], values: [89.2, 1.4] },
     { name: "Same model, no retrieval", labels: ["Status accuracy", "Hallucination rate"], values: [70.3, 10.8] },
   ], {
     x: 4.9, y: 1.3, w: 4.7, h: 3.2, barDir: "col", barGrouping: "clustered", chartColors: ["1F6F4A", "C8553D"],
@@ -101,7 +101,7 @@ const circle = (slide, x, y, d, fill, label, name) => {
     showLegend: true, legendPos: "b", legendFontSize: 11,
   });
   T(s, "Two independent raters: groundedness 1.86 out of 2.", { x: 4.9, y: 4.65, w: 4.7, h: 0.4, fontSize: 14, bold: true, color: C.accent1 });
-  s.addNotes("Retrieval finds the passages, a confidence gate refuses weak matches, the model must answer from those passages, and any citation not in the retrieved set is rejected. On 74 questions this gives 89.2 percent status accuracy and 1.4 percent hallucination, against 70.3 and 10.8 percent for the same model with no retrieval. Two human raters scored groundedness 1.86 of 2. The test sets are small and we say so in the evaluation report.");
+  s.addNotes("Retrieval finds the passages, the model must answer from those passages and may decline, and any citation not in the retrieved set is rejected. On 74 questions this gives 89.2 percent status accuracy and 1.4 percent hallucination, against 70.3 and 10.8 percent for the same model with no retrieval. Two human raters scored groundedness 1.86 of 2. The test sets are small and we say so in the evaluation report.");
 }
 
 // ---- 5. Market
