@@ -1,0 +1,116 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{amsmath}
+\input{tables_generated}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{FormSaathi: A Grounded, Citation-Backed Assistant for Government Web Forms}
+
+\author{\IEEEauthorblockN{Masooma Ali (23i-0623), Seerat E Zahra (23i-0640), Huma Taj (23i-0743)}
+\IEEEauthorblockA{FAST National University of Computer and Emerging Sciences (FAST-NUCES)\\
+AI-4009 Generative AI, Assignment 4 (Pure Product track)\\
+Code: \url{https://github.com/Seeratzahra500/formsaathi}}}
+
+\maketitle
+
+\begin{abstract}
+Applicants for degree attestation at Pakistan's Higher Education Commission (HEC) fill in a long, multi-step web form whose rules are scattered across long PDF manuals. We present FormSaathi, a Chrome extension and web service that explains the form field the applicant is looking at, in English or Urdu, from HEC's own documents, and cites the passages it used. It never fills in or submits the form and never reads what the user types. The system combines multilingual dense retrieval, a confidence gate that refuses to answer when the sources are weak, a generative model that is constrained to the retrieved passages and whose citations are validated, and an honest degraded mode that shows the source text when the model is unavailable. On 74 questions it reaches 89.2\% status accuracy with a 1.4\% hallucination rate, against 70.3\% and 10.8\% without retrieval. Two independent raters judged answers well grounded. We describe the architecture, the evaluation, two failures found in pilot use on the live portal and how we fixed them, and the limitations that remain.
+\end{abstract}
+
+\begin{IEEEkeywords}
+retrieval-augmented generation, form assistance, multilingual, grounded generation, human evaluation
+\end{IEEEkeywords}
+
+\section{Introduction}
+Degree attestation is a routine but high-stakes step for graduates in Pakistan: an application that mismatches a name, a document count or a file format is rejected or delayed. The HEC portal asks for personal details, degree and institute details, an attestation mode, document counts and uploads, and payment. The guidance lives in more than a dozen manuals and web pages, one of which runs to 100 pages. Applicants rarely read them at the moment a field is confusing.
+
+FormSaathi puts the relevant paragraph next to the field. Our contributions are: (1) a system that explains portal fields with citations and refuses to guess; (2) design choices that keep a hosted language model honest: a retrieval confidence gate, citation validation, a separately labelled ``AI guess'', and a failure state that shows source text instead of a false ``not documented''; (3) an evaluation covering retrieval, generation, a label matcher, rule drafting, prompt injection and a two-rater human study; and (4) an account of two real failures found by testers on the live portal and their fixes. The system is open source.
+
+\section{Related Work}
+Retrieval-augmented generation \cite{lewis2020rag} grounds a generator in retrieved text, and dense retrievers \cite{karpukhin2020dpr} are the usual first stage; we use a multilingual embedding model \cite{wang2024me5} because the application is bilingual. Rank fusion \cite{cormack2009rrf} is a common way to combine keyword and dense results; we evaluate it as an alternative. Generation quality for retrieval-based systems is often judged by faithfulness to the sources \cite{es2024ragas}; we measure groundedness by human rating and a hallucination rate against a labelled set. Prompt injection \cite{perez2022ignore,greshake2023indirect} matters here because field labels come from a web page the system does not control. We do not survey commercial form-filling products.
+
+\section{System Overview}
+Figure~\ref{fig:arch} shows the architecture. A Manifest~V3 Chrome extension detects the focused field on the HEC portal (inputs, dropdowns, radio groups, file inputs, including pages that pre-render several wizard steps) and sends only its label and section to a FastAPI backend. The backend answers from a version-keyed cache or runs the pipeline of Section~\ref{sec:ai}. Documents are ingested offline: 15 sources are downloaded with hashes, text is extracted (OCR only for pages without a text layer), split into 394 chunks, and the 233 chunks of at least 20 words are embedded into PostgreSQL with pgvector \cite{pgvector}. A static companion site offers a demo without the extension, the evaluation dashboard and a rules browser. Everything runs with one \texttt{docker compose} command, continuous integration runs 16 backend tests and the Docker builds on every change, and each request is logged with latency, tokens, cost, model and prompt version.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{architecture.png}
+\caption{FormSaathi architecture. Orange boxes are AI components, blue boxes deterministic code, grey boxes external services and the offline pipeline.}
+\label{fig:arch}
+\end{figure*}
+
+\section{AI Components and Justification}\label{sec:ai}
+\textbf{Retrieval.} Labels and chunks are embedded with \texttt{multilingual-e5-small} (384 dimensions, used as released) and matched by cosine similarity. We compared keyword search, dense search and reciprocal rank fusion on 62 hand-labelled questions (Table~\ref{tab:ret}, Fig.~\ref{fig:ret}). Dense search won on every metric and is also the cheapest, so it is the primary method. The small model keeps the backend deployable on a single container.
+
+\textbf{Confidence gate.} If the best chunk's cosine similarity is below 0.75, the language model is not called and the answer is ``Not documented''. This saves cost and removes the main opportunity to invent requirements for fields the sources do not cover.
+
+\textbf{Explanation writer.} Gemini (\texttt{gemini-3.1-flash-lite}) receives the retrieved passages and must return a JSON object with an explanation, an example, a status (Supported, Partly or Not documented) and citations. A response is rejected if it fails schema validation or cites a chunk that was not retrieved; one retry is allowed, then the answer falls back to ``Not documented''. A second call writes the Urdu version. For undocumented fields a third call may produce an ``AI guess'' that the interface shows in its own labelled box and that never changes the status or citations. Using a hosted model is a deliberate trade-off: a model that writes fluent Urdu and English explanations would need GPU hosting that a student project cannot keep running.
+
+\textbf{Failure handling.} When the model call itself fails (for example a rate limit), the status is ``Unavailable'' and the response carries the three best passages verbatim with a retry hint. It is not cached, and a rate limit is not retried immediately. Answers are cached under a hash of the model name and the system prompts, so editing a prompt invalidates old answers.
+
+\textbf{Label matcher and rules.} A matcher maps a page label to one of 42 known fields by exact match and otherwise embedding similarity above a calibrated threshold. A rule compiler drafts validation rules from the manuals as JSON for human approval; rule checking is deterministic code, because dates, patterns and counts do not need a language model.
+
+\section{Evaluation}
+\textbf{Setup.} Test sets are hand-labelled by the team: 62 retrieval questions, 74 explanation questions (62 Supported, 10 Not documented, 2 Partly), 50 labels for the matcher, 12 prompt-injection attempts. These are below the roughly 100 examples usually expected, and the matcher threshold was tuned on its own test set, so the numbers are indicative. Metrics are recall@$k$, MRR and nDCG \cite{jarvelin2002ndcg} for retrieval; status accuracy, citation precision and hallucination rate for generation; accuracy and macro-F1 for the matcher.
+
+\begin{table}[t]
+\centering\caption{Retrieval, 62 questions.}\label{tab:ret}
+\small\tabRetrieval
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\columnwidth]{retrieval.png}
+\caption{Retrieval methods compared.}\label{fig:ret}
+\end{figure}
+
+\begin{table}[t]
+\centering\caption{Explanation writer, 74 questions, same LLM.}\label{tab:exp}
+\small\tabExplain
+\end{table}
+
+Retrieval and the gate matter: without them the same model fabricates answers for one field in nine. Table~\ref{tab:match} shows the label matcher; embeddings help a lot but it is still wrong or unsure on about four labels in ten, so the extension does not rely on it. Rule drafts reach precision and recall of about 0.5 to 0.6 against a hand-written set, and few-shot prompting did not beat zero-shot, which is why a person approves every rule. All 12 prompt-injection attempts were handled: nine never passed the confidence gate, and three embedded in a real label produced grounded answers with no fabricated citation.
+
+\begin{table}[t]
+\centering\caption{Label matcher, 50 labels.}\label{tab:match}
+\small\tabMatcher
+\end{table}
+
+\textbf{Human evaluation.} Two raters outside the team independently scored 40 outputs (23 Supported, 5 Partly, 12 Not documented) for status, correctness, groundedness, clarity and Urdu quality. Mean groundedness was 1.86 of 2 for both raters, and correctness 1.79 and 1.93. Both flagged the same two answers as unsupported by their citations. Table~\ref{tab:human} gives agreement with Cohen's kappa \cite{cohen1960kappa}, read with the usual bands \cite{landis1977kappa}. Kappa is low for clarity and Urdu because one rater was consistently one point more generous; the raters never differ by more than one point. Perfect agreement on status is partly an artefact: both accepted all 12 ``Not documented'' answers, although the manuals mention some of those fields. We report this as a limitation.
+
+\begin{table}[t]
+\centering\caption{Inter-rater agreement (quadratic-weighted $\kappa$ for ordinal scales).}\label{tab:human}
+\small\tabHuman
+\end{table}
+
+\textbf{Performance and cost.} From the request log (\perfRequests{} requests of development and pilot traffic, not a load test), Table~\ref{tab:perf} gives latency. The mean cost of a request that calls the model is about \costMean{} US cents. The first request after a start is slower while the embedding model loads.
+
+\begin{table}[t]
+\centering\caption{Latency from the request log.}\label{tab:perf}
+\small\tabPerf
+\end{table}
+
+\section{Demonstration Scenario}
+An applicant signs in to the HEC portal with the extension installed and opens Personal Details. Focusing \emph{Profile Picture} shows ``Supported'': a formal photograph, PNG or JPG, at most 15 MB, with the manual passages it came from. The \emph{Urdu} button switches the text. For a field the manuals do not cover, the panel says ``Not documented'' and may show a separately labelled AI guess. We also show two failures that pilot testers found on the live portal.
+
+\emph{Failure 1: a stale answer.} The sign-in field \emph{CNIC/Passport/POC} showed ``Not documented'' although the manual describes it. Retrieval was correct (similarity 0.89); the answer was a week-old cache entry written by an earlier version. We now key the cache by model and prompt version and stopped caching ``Not documented''.
+
+\emph{Failure 2: a rate limit shown as a coverage gap.} Several documented fields (Father Name, Country, District, City) showed ``Not documented'' during a burst because the free-tier model quota (15 requests per minute) was exhausted and the pipeline treated the failed call as no answer. The panel now shows an ``AI busy'' state with the retrieved HEC passages verbatim and retries later.
+
+\section{Limitations and Ethics}
+Test sets are small; the matcher is weak; the ``Partly'' status is unreliable; label variants such as \emph{Father's Name} can still return ``Not documented''; generation depends on one hosted model and its quota; and the public endpoint is a tunnel to a team machine rather than an always-on service. The ``Not documented'' ratings need re-checking against the manuals. FormSaathi explains public guidance; it is not official advice. It never reads typed values or personal data, and stores only field labels and generated answers.
+
+\section{Conclusion}
+Constraining a generative model to retrieved, validated sources, refusing when evidence is weak, and being honest when the model is unavailable made a usable explainer for a bilingual government form. The pilot failures show that the hardest problems were not in the model but in caching and failure reporting. Next steps are label normalisation, a larger and independent test set, a second model provider, and showing the approved rules in the extension.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
