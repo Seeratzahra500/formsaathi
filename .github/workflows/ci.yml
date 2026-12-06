@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rules-tests:
+    name: Rule interpreter functional tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run functional tests
+        working-directory: rules
+        run: python run_functional_tests.py
+      - name: Require 100% pass rate
+        run: |
+          python - <<'PY'
+          import json
+          r = json.load(open("rules/functional_test_results.json"))
+          print(f"{r['n']} cases, pass rate {r['pass_rate']:.1%}")
+          assert r["pass_rate"] == 1.0, "functional tests regressed"
+          PY
+
+  docker-build:
+    name: Build Docker images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build backend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Build companion
+        uses: docker/build-push-action@v6
+        with:
+          context: ./companion
+          push: false
+
+  api-tests:
+    name: Backend API tests (live DB and Gemini)
+    runs-on: ubuntu-latest
+    # Needs repo secrets; skipped on forks and when the secrets aren't set.
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - name: Check secrets
+        id: gate
+        run: |
+          if [ -n "$DATABASE_URL" ] && [ -n "$GEMINI_API_KEY" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "::notice::DATABASE_URL / GEMINI_API_KEY secrets not set, skipping live API tests"; fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == 'true'
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install dependencies
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r backend/requirements.txt
+      - name: Run pytest
+        if: steps.gate.outputs.run == 'true'
+        working-directory: backend
+        run: pytest -v
