@@ -11,7 +11,9 @@ services:
     restart: unless-stopped
 
   companion:
-    build: ./companion
+    build:
+      context: .
+      dockerfile: companion/Dockerfile
     ports:
       - "8080:80"
     depends_on:

@@ -98,7 +98,7 @@ Full per-question results: `evaluation/explanation_results.json`.
 Needs Docker and a `.env` (`cp .env.example .env`, then fill in `DATABASE_URL` and `GEMINI_API_KEY`).
 
 ```bash
-docker compose up --build            # backend on :8000, companion site on :8080
+docker compose up --build            # backend on :8000, companion site on :8080/companion/
 ./scripts/demo.sh                    # same, plus a public HTTPS URL for the backend via a Cloudflare tunnel
 ./scripts/demo.sh stop               # stop everything
 ```

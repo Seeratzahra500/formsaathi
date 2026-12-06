@@ -37,7 +37,7 @@ cat <<MSG
 
 Public backend:  $url
 API docs:        $url/docs
-Companion site:  http://localhost:8080   (enter the URL above in its backend field)
+Companion site:  http://localhost:8080/companion/   (enter the URL above in its backend field)
 Extension:       set the backend URL in its options page to $url
 
 Stop with:  ./scripts/demo.sh stop

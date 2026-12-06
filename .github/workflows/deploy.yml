@@ -31,12 +31,18 @@ jobs:
       - name: Point the site at the public backend
         if: steps.gate.outputs.run == 'true'
         run: echo "window.FS_BACKEND_URL = \"${BACKEND_URL%/}\";" > companion/config.js
+      - name: Assemble the site (it reads ../evaluation and ../rules)
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          mkdir site
+          cp -r companion evaluation rules site/
+          echo '<meta http-equiv="refresh" content="0; url=companion/">' > site/index.html
       - uses: actions/configure-pages@v5
         if: steps.gate.outputs.run == 'true'
       - uses: actions/upload-pages-artifact@v3
         if: steps.gate.outputs.run == 'true'
         with:
-          path: companion
+          path: site
       - id: deployment
         if: steps.gate.outputs.run == 'true'
         uses: actions/deploy-pages@v4
