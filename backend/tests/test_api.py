@@ -225,3 +225,50 @@ def test_not_documented_answers_are_not_cached():
         with conn.cursor() as cur:
             cur.execute("SELECT count(*) FROM explain_cache WHERE field_label = %s", (label,))
             assert cur.fetchone()[0] == 0
+
+
+def test_rate_limited_ai_returns_unavailable_with_hec_text(monkeypatch):
+    """A Gemini 429 must not look like 'Not documented': show the retrieved HEC text and say the AI is busy."""
+    import explain
+
+    calls = []
+
+    def boom(system_prompt, user_prompt):
+        calls.append(1)
+        raise RuntimeError("429 RESOURCE_EXHAUSTED. Please retry in 26.05872607s.")
+
+    monkeypatch.setattr(explain, "_call_llm", boom)
+    label = "Father Name zzq"
+    resp = client.post(
+        "/explain",
+        json={"portal": "hec_attestation", "lang": "en", "fields": [{"label": label, "section": "Personal Info"}]},
+    )
+    assert resp.status_code == 200
+    result = resp.json()["results"][0]
+    assert result["status"] == "Unavailable"
+    assert "busy" in result["explanation"].lower()
+    assert result["ai_fallback"] is None
+    assert result["retry_after_s"] == 27
+    assert 1 <= len(result["passages"]) <= 3
+    assert all(p["text"] and p["chunk_id"] in result["citations"] for p in result["passages"])
+    assert len(calls) == 1  # a rate limit is not retried straight away
+
+    with _db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT count(*) FROM explain_cache WHERE field_label = %s", (label,))
+            assert cur.fetchone()[0] == 0
+
+
+def test_unparseable_ai_answer_is_still_not_documented(monkeypatch):
+    """Only a failed call is 'Unavailable'; a bad answer from a working model keeps the old behaviour."""
+    import explain
+
+    monkeypatch.setattr(explain, "_call_llm", lambda system_prompt, user_prompt: "not json at all")
+    resp = client.post(
+        "/explain",
+        json={"portal": "hec_attestation", "lang": "en", "fields": [{"label": "Father Name zzq2", "section": None}]},
+    )
+    assert resp.status_code == 200
+    result = resp.json()["results"][0]
+    assert result["status"] == "Not documented"
+    assert result["passages"] is None

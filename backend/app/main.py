@@ -124,9 +124,9 @@ def explain(request: ExplainRequest) -> ExplainResponse:
 
             # explain_field always computes both languages in one call (see ingestion/explain.py);
             # cache both so a later request for the other language is a cache hit too.
-            # "Not documented" is not cached: it is the answer most likely to be wrong or to go
-            # stale (a failed call, an older prompt), and re-deriving it is cheap.
-            if out["status"] != "Not documented":
+            # "Not documented" and "Unavailable" are not cached: they are the answers most likely to be
+            # wrong or to go stale (a failed call, an older prompt), and re-deriving them is cheap.
+            if out["status"] not in ("Not documented", "Unavailable"):
                 cache.put_cached(conn, request.portal, field.label, "en", out["explanation"], out["example"], out["status"], out["citations"], out.get("ai_fallback"), cache_version)
                 cache.put_cached(conn, request.portal, field.label, "ur", out.get("explanation_ur"), out.get("example_ur"), out["status"], out["citations"], out.get("ai_fallback"), cache_version)
 
@@ -145,6 +145,8 @@ def explain(request: ExplainRequest) -> ExplainResponse:
                     cached=False,
                     latency_ms=latency_ms,
                     ai_fallback=out.get("ai_fallback"),
+                    passages=out.get("passages"),
+                    retry_after_s=out.get("retry_after_s"),
                 )
             )
             cache.log_request(
@@ -155,6 +157,7 @@ def explain(request: ExplainRequest) -> ExplainResponse:
                 cached=False,
                 status=out["status"],
                 latency_ms=latency_ms,
+                error=out.get("error"),
                 **{k: v for k, v in usage.items() if k != "n_llm_calls"},
                 n_llm_calls=usage["n_llm_calls"],
                 **versions,
