@@ -45,7 +45,7 @@ evaluation sets are small (see the data-size note in each entry) and the numbers
 |---|---|
 | **Model / version** | Gemini `gemini-3.1-flash-lite`, zero-shot and few-shot prompts, run offline. |
 | **Purpose** | Draft validation rules (required, pattern, length, allowed values, date range, cross-field equality, conditional required) from the manuals as JSON. A person approves the rules; only approved rules are served. |
-| **Data** | The HEC manuals; 19 approved rules, hand-grounded, plus a hand-written set for scoring (`rules/hand_written_rules.json`). |
+| **Data** | The HEC manuals; 19 approved rules, hand-grounded, scored against a hand-written rule set (`rules/hand_written_rules.json`). A draft rule counts as correct when a hand-written rule has the same field and rule type. |
 | **Evaluation** | `rules/rule_eval_results.json`: schema-valid output 100% for both prompts; **zero-shot precision 0.56, recall 0.59; few-shot precision 0.53, recall 0.53** against the hand-written set. The interpreter passes 33 of 33 functional tests (`rules/functional_test_results.json`). |
 | **Limitations** | Precision and recall around 0.5-0.6: the drafts need human review. Few-shot did not beat zero-shot. The rules are served by the API but are not yet used by the extension. |
 | **Risks** | An incorrect rule being published as official. |
