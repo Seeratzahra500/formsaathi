@@ -71,7 +71,10 @@ Manifest V3, no build step (plain JS with JSDoc types) — load it unpacked as-i
 2. Click the FormSaathi icon's "Details" → **Extension options** (or go to
    `chrome://extensions`, find FormSaathi, click "Details", then "Extension
    options") and set the backend URL (default `http://localhost:8000`) to
-   wherever `backend/` is running — see `../backend/README.md`.
+   wherever `backend/` is running — see `../backend/README.md`. For a Cloudflare tunnel URL
+   (`https://….trycloudflare.com`, printed by `scripts/demo.sh`), the manifest already allows that domain;
+   after changing the manifest, click the extension's reload icon on `chrome://extensions`, and refresh the HEC page
+   after saving a new URL.
 3. Start the backend, then open `https://eservices.hec.gov.pk/...` (any page
    of the Degree Attestation form) and sign in as normal. Focus any field —
    the `?` icon and the panel should appear.
