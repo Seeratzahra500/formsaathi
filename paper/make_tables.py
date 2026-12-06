@@ -25,7 +25,7 @@ rows = "\n".join(
 )
 out.append("\\newcommand{\\tabRetrieval}{\\begin{tabular}{lcccc}\\toprule Method & R@3 & R@5 & MRR & nDCG@5 \\\\ \\midrule\n" + rows + "\n\\bottomrule\\end{tabular}}")
 b = exp["baseline_no_retrieval"]
-out.append("\\newcommand{\\tabExplain}{\\begin{tabular}{lcc}\\toprule & RAG + gate & No retrieval \\\\ \\midrule\n"
+out.append("\\newcommand{\\tabExplain}{\\begin{tabular}{lcc}\\toprule & RAG & No retrieval \\\\ \\midrule\n"
            f"Status accuracy & {pc(exp['status_accuracy'])} & {pc(b['status_accuracy'])} \\\\\n"
            f"Hallucination rate & {pc(exp['hallucination_rate'])} & {pc(b['hallucination_rate'])} \\\\\n"
            f"Citation precision & {pc(exp['mean_citation_precision'])} & -- \\\\\n"

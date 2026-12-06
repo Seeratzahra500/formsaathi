@@ -17,7 +17,7 @@ flowchart LR
         API["API layer<br/>/explain /match-field /rules /checklist /email-checklist"]
         CACHE["Response cache<br/>(version-keyed)"]
         RET["Retrieval<br/>e5-small embeddings + pgvector"]
-        GATE["Confidence gate (cosine ≥ 0.75)"]
+        GATE["Similarity threshold 0.75<br/>(never binding in our tests)"]
         GEN["Explanation writer<br/>Gemini + citation validation + Urdu"]
         MATCH["Label matcher<br/>exact + e5 similarity"]
         RULES["Rules (approved JSON) / checklist (static)"]
@@ -50,7 +50,7 @@ flowchart LR
 | API layer | `backend/app/main.py` | The five endpoints in `CONTRACT.md` and `docs/openapi.json`; CORS; request logging. |
 | Response cache | `backend/app/cache.py` | Stores answers per (portal, label, language). A row is used only if its `version` (model + prompt hash) matches, so changing a prompt or the model refreshes answers. "Not documented" and "Unavailable" answers are never cached. |
 | Retrieval | `ingestion/search.py` | Embeds the label with `multilingual-e5-small` and finds the nearest manual chunks in pgvector (cosine). Keyword and hybrid (RRF) search exist as evaluated alternatives. |
-| Confidence gate | `ingestion/explain.py` | If the best chunk's cosine similarity is below 0.75, the LLM is not called and the answer is "Not documented". |
+| Similarity threshold | `ingestion/explain.py` | Intended to skip the LLM and answer "Not documented" when the best chunk's cosine similarity is below 0.75. **Measured: it never fires** (best chunk 0.81 to 0.93 on all 74 test questions and 12 injection labels, including undocumented ones), so it saves no cost and filters nothing; refusals come from the writer model and the citation check. |
 | Explanation writer | `ingestion/explain.py` | Gemini writes a JSON answer grounded only in the retrieved chunks; Pydantic validation; every citation must be one of the retrieved chunk ids; one retry; Urdu translation in a second call; a separately labelled "AI guess" when the field is undocumented. |
 | Failure handling | `ingestion/explain.py`, `backend/app/main.py` | If the LLM call itself fails (e.g. rate limit) the answer is `Unavailable`: the top retrieved HEC passages verbatim plus a retry hint, not cached. |
 | Label matcher | `backend/app/matcher.py` | Maps a page label to one of the 42 known `field_id`s: exact normalised match, else embedding similarity with a calibrated threshold (0.85). |
@@ -77,7 +77,7 @@ Static data in the repo: `evaluation/field_records.json` (the 42 known fields), 
 |---|---|---|
 | Field detection in the extension | Deterministic | DOM inspection, label fallbacks, visibility checks. |
 | Embedding and similarity search | AI (pre-trained embedding model, not fine-tuned) | `intfloat/multilingual-e5-small`, runs inside the backend container. |
-| Confidence gate | Deterministic | A fixed threshold on cosine similarity. |
+| Similarity threshold | Deterministic | A fixed threshold on cosine similarity; not effective with this embedding model (see above). |
 | Explanation text, example, Urdu translation, AI guess | **Generative AI** | Gemini `gemini-3.1-flash-lite`. |
 | Citation validation, schema validation, status handling | Deterministic | Rejects any citation not in the retrieved set. |
 | Cache, request log, API, CORS | Deterministic | |
@@ -93,7 +93,7 @@ validation. A client-side checks engine was built and then removed for that reas
 
 1. The extension detects the focused field and sends `{portal, lang, fields:[{label, section}]}` to `/explain`.
 2. The backend looks up the cache (same label, language and current version). A hit returns in about 0.3 s.
-3. On a miss, retrieval returns the top chunks. Below the 0.75 gate the answer is "Not documented" with no LLM call.
+3. On a miss, retrieval returns the top chunks. (A 0.75 similarity threshold exists but never binds in practice, so the model is called.)
 4. Otherwise Gemini answers from those chunks. A bad or ungrounded answer is retried once, then reported as "Not documented". If the call fails (rate limit, outage) the answer is "Unavailable" with the retrieved HEC text.
 5. The answer is cached (unless "Not documented" or "Unavailable"), logged, and returned.
 

@@ -43,7 +43,7 @@ about which answers are better. Kappa punishes this heavily when scores are clus
 ## Limitations (read before citing the status figures)
 1. **`status_correct` is not a reliable accuracy figure for "Not documented" answers.** Both raters marked all 12
    "Not documented" items as correct, so the perfect agreement is partly both raters accepting those answers.
-   The sheet showed no cited passages for these items (the system retrieved none above its confidence gate), so
+   The sheet showed no cited passages for these items (a "Not documented" answer carries no citations), so
    a rater could only verify them by searching the manuals. Searching the indexed manuals shows several of these
    fields *are* mentioned: `Registration/Roll Number` is an explicit step in 6 chunks (e.g.
    `hec_detail_of_degree_manual:p4:122`), and `Gender`, `Marital Status` and `Father's Name` appear in the
