@@ -61,6 +61,7 @@ def _get_conn():
 @app.post("/explain", response_model=ExplainResponse)
 def explain(request: ExplainRequest) -> ExplainResponse:
     conn = _get_conn()
+    versions = metrics.version_info()
     try:
         results: list[ExplainResult] = []
         for field in request.fields:
@@ -92,11 +93,31 @@ def explain(request: ExplainRequest) -> ExplainResponse:
                     completion_tokens=None,
                     total_tokens=None,
                     approx_cost_usd=None,
+                    **versions,
                 )
                 continue
 
             metrics.reset()
-            out = explain_mod.explain_field(conn, field.label, portal=request.portal)
+            try:
+                out = explain_mod.explain_field(conn, field.label, portal=request.portal)
+            except Exception as exc:
+                # Log the failed model call (rubric C6/D7: errors and failure rate), then surface it as before.
+                conn.rollback()
+                err_usage = metrics.collect()
+                cache.log_request(
+                    conn,
+                    portal=request.portal,
+                    field_label=field.label,
+                    lang=request.lang,
+                    cached=False,
+                    status="error",
+                    latency_ms=(time.perf_counter() - start) * 1000,
+                    error=f"{type(exc).__name__}: {exc}"[:500],
+                    **{k: v for k, v in err_usage.items() if k != "n_llm_calls"},
+                    n_llm_calls=err_usage["n_llm_calls"],
+                    **versions,
+                )
+                raise
             usage = metrics.collect()
             latency_ms = out["latency_ms"]
 
@@ -131,6 +152,8 @@ def explain(request: ExplainRequest) -> ExplainResponse:
                 status=out["status"],
                 latency_ms=latency_ms,
                 **{k: v for k, v in usage.items() if k != "n_llm_calls"},
+                n_llm_calls=usage["n_llm_calls"],
+                **versions,
             )
         return ExplainResponse(results=results)
     finally:

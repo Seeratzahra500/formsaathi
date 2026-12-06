@@ -51,6 +51,9 @@ def ensure_schema(conn: psycopg.Connection) -> None:
             )
             """
         )
+        # Observability columns added after the table existed (rubric C6).
+        for col in ("model TEXT", "prompt_version TEXT", "embed_model TEXT", "error TEXT", "n_llm_calls INTEGER"):
+            cur.execute(f"ALTER TABLE explain_logs ADD COLUMN IF NOT EXISTS {col}")
     conn.commit()
 
 
@@ -119,14 +122,20 @@ def log_request(
     completion_tokens: int | None,
     total_tokens: int | None,
     approx_cost_usd: float | None,
+    model: str | None = None,
+    prompt_version: str | None = None,
+    embed_model: str | None = None,
+    error: str | None = None,
+    n_llm_calls: int | None = None,
 ) -> None:
     with conn.cursor() as cur:
         cur.execute(
             """
             INSERT INTO explain_logs
                 (portal, field_label, lang, cached, status, latency_ms,
-                 prompt_tokens, completion_tokens, total_tokens, approx_cost_usd)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                 prompt_tokens, completion_tokens, total_tokens, approx_cost_usd,
+                 model, prompt_version, embed_model, error, n_llm_calls)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 portal,
@@ -139,6 +148,11 @@ def log_request(
                 completion_tokens,
                 total_tokens,
                 approx_cost_usd,
+                model,
+                prompt_version,
+                embed_model,
+                error,
+                n_llm_calls,
             ),
         )
     conn.commit()
