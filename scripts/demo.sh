@@ -17,18 +17,21 @@ docker compose --profile tunnel up -d --build
 
 echo "Waiting for the tunnel URL..."
 url=""
-for _ in $(seq 1 30); do
-  url=$(docker compose --profile tunnel logs tunnel 2>/dev/null | grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' | tail -1 || true)
+for _ in $(seq 1 60); do
+  # api.trycloudflare.com shows up in the logs when a tunnel request times out; it is not our tunnel.
+  url=$(docker compose --profile tunnel logs tunnel 2>/dev/null | grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' | grep -v '^https://api\.' | tail -1 || true)
   [ -n "$url" ] && break
   sleep 2
 done
 [ -n "$url" ] || { echo "No tunnel URL found. Check:  docker compose --profile tunnel logs tunnel" >&2; exit 1; }
 
 echo "Waiting for the backend to answer through the tunnel (first start loads the model)..."
+ready=""
 for _ in $(seq 1 60); do
-  curl -fsS -o /dev/null "$url/docs" && break
+  if curl -fsS -o /dev/null "$url/docs" 2>/dev/null; then ready=1; break; fi
   sleep 3
 done
+[ -n "$ready" ] || { echo "The backend did not answer at $url. Check:  docker compose logs backend" >&2; exit 1; }
 
 cat <<MSG
 
