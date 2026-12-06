@@ -3,7 +3,7 @@
 // reach ../evaluation, ../rules, etc. See companion/README.md for the exact command.
 
 const DEFAULT_BACKEND = localStorage.getItem("fs_backend_url") || window.FS_BACKEND_URL || "http://localhost:8000";
-const BACKEND_TIMEOUT_MS = 4000;
+const BACKEND_TIMEOUT_MS = 45000; // cold start (model load) plus a Gemini call can take 15s+
 
 let testSet = null;
 let explanationResults = null;
