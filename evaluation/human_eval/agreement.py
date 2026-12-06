@@ -92,6 +92,9 @@ def compare(sheet_a: dict, sheet_b: dict) -> dict:
             "cohens_kappa": None if kappa is None else round(kappa, 3),
             "kappa_type": "quadratic-weighted" if weighted else "unweighted",
             "interpretation": landis_koch(kappa),
+            "percent_within_one_point": (
+                round(100 * sum(abs(int(x) - int(y)) <= 1 for x, y in zip(a, b)) / len(pairs), 1) if pairs and weighted else None
+            ),
             "mean_rater_A": round(sum(map(int, a)) / len(a), 2) if pairs and weighted else None,
             "mean_rater_B": round(sum(map(int, b)) / len(b), 2) if pairs and weighted else None,
             "label_counts_A": dict(Counter(a)),
@@ -105,13 +108,14 @@ def markdown(result: dict) -> str:
     lines = [
         f"Items rated by both raters: {result['items_in_both_sheets']}",
         "",
-        "| Criterion | n | % agreement | Cohen's kappa | Interpretation |",
-        "|---|---|---|---|---|",
+        "| Criterion | n | % exact | % within 1 point | Cohen's kappa | Interpretation |",
+        "|---|---|---|---|---|---|",
     ]
     for crit, r in result["criteria"].items():
         k = "n/a" if r["cohens_kappa"] is None else f"{r['cohens_kappa']} ({r['kappa_type']})"
         pct = "n/a" if r["percent_agreement"] is None else f"{r['percent_agreement']}%"
-        lines.append(f"| {crit} | {r['n_rated_by_both']} | {pct} | {k} | {r['interpretation']} |")
+        w1 = "n/a" if r["percent_within_one_point"] is None else f"{r['percent_within_one_point']}%"
+        lines.append(f"| {crit} | {r['n_rated_by_both']} | {pct} | {w1} | {k} | {r['interpretation']} |")
     return "\n".join(lines)
 
 
