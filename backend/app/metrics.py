@@ -14,6 +14,7 @@ clearly separated so they're easy to correct once real pricing is known.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import threading
 import time
@@ -29,6 +30,24 @@ _local = threading.local()
 # explain_cache already skips the LLM call entirely on a hit, which is cheaper still.
 APPROX_USD_PER_1K_PROMPT_TOKENS = 0.00025
 APPROX_USD_PER_1K_COMPLETION_TOKENS = 0.0015
+
+
+def version_info() -> dict:
+    """Model and prompt versions to stamp on every request log row.
+
+    prompt_version is a short hash of the three system prompts, so it changes
+    automatically whenever any prompt is edited (no manual version bump to forget).
+    """
+    from ingest import EMBED_MODEL  # ingestion/ is on sys.path via ingestion_path
+
+    prompts = "\x00".join(
+        [explain_mod.SYSTEM_PROMPT, explain_mod.URDU_SYSTEM_PROMPT, explain_mod.AI_FALLBACK_SYSTEM_PROMPT]
+    )
+    return {
+        "model": explain_mod.GEMINI_MODEL,
+        "prompt_version": hashlib.sha256(prompts.encode("utf-8")).hexdigest()[:8],
+        "embed_model": EMBED_MODEL,
+    }
 
 
 def reset() -> None:

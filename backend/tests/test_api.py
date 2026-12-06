@@ -146,3 +146,31 @@ def test_explain_urdu_language():
     result = resp.json()["results"][0]
     assert result["status"] == "Supported"
     assert result["explanation"] is not None
+
+
+def test_request_log_records_model_and_prompt_version():
+    """Rubric C6: every logged model call carries model, prompt and embedding-model versions."""
+    import os
+
+    import psycopg
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).resolve().parent.parent.parent / "ingestion" / ".env")
+    label = "What is the maximum size for the profile picture?"
+    resp = client.post(
+        "/explain",
+        json={"portal": "hec_attestation", "lang": "en", "fields": [{"label": label, "section": "Personal Info"}]},
+    )
+    assert resp.status_code == 200
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT model, prompt_version, embed_model, error FROM explain_logs "
+                "WHERE field_label = %s ORDER BY id DESC LIMIT 1",
+                (label,),
+            )
+            model, prompt_version, embed_model, error = cur.fetchone()
+    assert model == "gemini-3.1-flash-lite"
+    assert prompt_version and len(prompt_version) == 8
+    assert embed_model == "intfloat/multilingual-e5-small"
+    assert error is None
