@@ -47,6 +47,14 @@ guess from the LLM's general knowledge, never from a HEC source. The UI MUST ren
 visibly separate from `explanation`/`citations`, labelled as an unverified AI guess, never
 merged into the main explanation text — it is not covered by the grounding/hallucination
 guarantees the rest of this contract makes for "Supported"/"Partly".
+
+`status` can also be `"Unavailable"`: retrieval found relevant HEC text but the AI call failed
+(rate limit, outage), which says nothing about whether the field is documented. Then
+`explanation` is a short "AI is busy" notice, `citations` are the chunk ids shown, `passages` is
+`[{"chunk_id": "...", "page": 7, "text": "..."}]` (up to 3 verbatim excerpts from the HEC documents),
+`retry_after_s` is when to try again, and `ai_fallback` is `null`. These responses are never
+cached, and a client must not cache them for long (the extension keeps them for `retry_after_s`).
+`passages` and `retry_after_s` are `null` for every other status.
 Internally this wraps `ingestion/explain.py:explain_field` per field, with a cache
 keyed on `(portal, field_label, lang)` — a hit must skip the model call entirely
 (rubric D5 wants cached vs. uncached latency reported separately).

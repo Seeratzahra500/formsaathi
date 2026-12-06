@@ -99,6 +99,7 @@ function findStaticResult(questionId) {
 }
 
 function statusBadgeClass(status) {
+  if (status === "Unavailable") return "busy";
   if (status === "Supported") return "supported";
   if (status === "Partly") return "partly";
   return "not-documented";
@@ -120,10 +121,19 @@ function renderResult(result, usedStatic) {
   const citations = (result.citations || [])
     .map((c) => `<span class="citation-chip"><code>${escapeHtml(c)}</code></span>`)
     .join("");
+  const passagesHtml = (result.passages || []).length
+    ? `<div class="result-meta">From the HEC documents:</div>` +
+      result.passages
+        .map(
+          (p) => `<div class="passage"><code>${escapeHtml(p.chunk_id)}${p.page ? ` · p.${escapeHtml(String(p.page))}` : ""}</code><div>${escapeHtml(p.text)}</div></div>`
+        )
+        .join("")
+    : "";
   box.innerHTML = `
     <div class="row">${badge} ${statusBadge}${result.latency_ms ? `<span class="result-meta">${result.latency_ms.toFixed(0)} ms</span>` : ""}</div>
     <div class="result-explanation">${escapeHtml(result.explanation || "")}</div>
     ${result.example ? `<div class="result-meta">Example: ${escapeHtml(result.example)}</div>` : ""}
+    ${passagesHtml}
     <div class="citations">${citations || '<span class="result-meta">No citations.</span>'}</div>
   `;
 }

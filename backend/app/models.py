@@ -19,15 +19,25 @@ class AiFallback(BaseModel):
     example: str | None = None
 
 
+class Passage(BaseModel):
+    chunk_id: str
+    page: int | None = None
+    text: str
+
+
 class ExplainResult(BaseModel):
     label: str
     explanation: str | None
     example: str | None
-    status: Literal["Supported", "Partly", "Not documented"]
+    status: Literal["Supported", "Partly", "Not documented", "Unavailable"]
     citations: list[str]
     cached: bool
     latency_ms: float
     ai_fallback: AiFallback | None = None
+    # Only for status "Unavailable" (the AI call failed, e.g. rate limit): the raw HEC text that
+    # retrieval found, shown instead of a written explanation, and when to try again.
+    passages: list[Passage] | None = None
+    retry_after_s: int | None = None
 
 
 class ExplainResponse(BaseModel):

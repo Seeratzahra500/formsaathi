@@ -118,6 +118,11 @@
 .fs-status-ok { background: #d1f0d8; color: #1a7f37; }
 .fs-status-partial { background: #fff1c2; color: #9a6700; }
 .fs-status-none { background: #ffe0e0; color: #c62828; }
+.fs-status-busy { background: #fff3cd; color: #8a6d00; }
+.fs-passages-label { font-size: 12px; color: #555; margin: 12px 0 6px; }
+.fs-passage { border-left: 3px solid #e0c36a; padding: 4px 10px; margin: 0 0 8px; background: #fffaf0; }
+.fs-passage p { margin: 2px 0; font-size: 13px; line-height: 1.45; }
+.fs-passage-ref { font-size: 11px; color: #777; font-family: monospace; }
 
 .fs-explanation {
   font-size: 0.9rem;

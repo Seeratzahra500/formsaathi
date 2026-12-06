@@ -20,7 +20,9 @@ exists; the provider is a single swappable function (_call_llm).
 from __future__ import annotations
 
 import json
+import math
 import os
+import re
 import time
 from pathlib import Path
 from typing import Literal
@@ -203,19 +205,27 @@ def explain_field(conn, field_label: str, portal: str | None = None, k: int = TO
     user_prompt = f"Field label: {field_label}\n\nSource passages:\n{passages}"
 
     result = None
+    llm_error = None
+    got_response = False
     for attempt in range(2):
         try:
             raw = _call_llm(SYSTEM_PROMPT, user_prompt)
         except Exception as exc:  # network / API error — one retry, then give up gracefully
             print(f"[explain_field] LLM call failed for {field_label!r} (attempt {attempt + 1}/2): {exc!r}")
             raw = None
+            llm_error = exc
+            if _is_rate_limit(exc):
+                break  # retrying straight away only burns more of the quota
         if raw is not None:
+            got_response = True
             result = _parse_explanation(raw, allowed_ids)
             if result is None:
                 print(f"[explain_field] LLM response for {field_label!r} failed schema/citation validation: {raw!r}")
             else:
                 break
     if result is None:
+        if llm_error is not None and not got_response:
+            return finalize(_unavailable(start, chunks, llm_error))
         return finalize(_not_documented(start, list(allowed_ids)))
 
     urdu = _explain_urdu(result, chunks)
@@ -245,6 +255,52 @@ def _explain_urdu(result: Explanation, chunks: list[dict]) -> dict:
         except Exception as exc:
             print(f"[explain_field] Urdu call failed (attempt {attempt + 1}/2): {exc!r}")
     return {"explanation": None, "example": None}
+
+
+URDU_UNAVAILABLE_NOTICE = (
+    "اے آئی اس وقت مصروف ہے، اس لیے HEC کی دستاویزات سے متعلقہ متن نیچے براہِ راست دکھایا جا رہا ہے۔ "
+    "تحریری وضاحت کے لیے کچھ دیر بعد دوبارہ کوشش کریں۔"
+)
+
+
+def _is_rate_limit(exc: Exception) -> bool:
+    text = str(exc)
+    return "429" in text or "RESOURCE_EXHAUSTED" in text
+
+
+def _retry_after_seconds(exc: Exception) -> int:
+    match = re.search(r"retry in (\d+(?:\.\d+)?)s", str(exc))
+    return math.ceil(float(match.group(1))) if match else 30
+
+
+def _excerpt(text: str, limit: int = 700) -> str:
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0] + "…"
+
+
+def _unavailable(start: float, chunks: list[dict], exc: Exception) -> dict:
+    """The AI call failed (rate limit, outage), which says nothing about whether the field is
+    documented. Return the retrieved HEC text verbatim instead of a written explanation, and
+    never label it "Not documented"."""
+    top = chunks[:3]
+    return {
+        "explanation": (
+            "The AI explainer is busy right now, so this is the relevant text straight from the "
+            "HEC documents instead. Try again in a moment for a written explanation."
+        ),
+        "example": None,
+        "status": "Unavailable",
+        "citations": [c["chunk_id"] for c in top],
+        "explanation_ur": URDU_UNAVAILABLE_NOTICE,
+        "example_ur": None,
+        "latency_ms": (time.perf_counter() - start) * 1000,
+        "retrieved_chunk_ids": [c["chunk_id"] for c in chunks],
+        "passages": [{"chunk_id": c["chunk_id"], "page": c.get("page"), "text": _excerpt(c["text"])} for c in top],
+        "retry_after_s": _retry_after_seconds(exc),
+        "error": f"{type(exc).__name__}: {exc}"[:300],
+    }
 
 
 def _not_documented(start: float, retrieved_chunk_ids: list[str]) -> dict:

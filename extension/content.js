@@ -415,7 +415,20 @@
   function statusClass(status) {
     if (status === "Supported") return "fs-status-ok";
     if (status === "Partly") return "fs-status-partial";
+    if (status === "Unavailable") return "fs-status-busy";
     return "fs-status-none";
+  }
+
+  // "Unavailable" results (AI busy / backend unreachable) carry an expiry so they are retried on a
+  // later focus instead of sticking for the life of the page.
+  function getResult(info, lang) {
+    const key = cacheKey(info.label, info.section, lang);
+    const entry = resultCache.get(key);
+    if (entry && entry._expires && Date.now() > entry._expires) {
+      resultCache.delete(key);
+      return undefined;
+    }
+    return entry;
   }
 
   function renderPanel(key, lang) {
@@ -424,12 +437,28 @@
     const info = trackedFields.get(key);
     if (!info) return;
 
-    const cached = resultCache.get(cacheKey(info.label, info.section, lang));
+    const cached = getResult(info, lang);
     panel.querySelector(".fs-panel-title").textContent = info.label;
 
     if (!cached) {
       body.innerHTML = `<p class="fs-loading">Looking this up…</p>`;
       fetchExplain([info], lang).then(() => renderPanel(key, lang));
+      return;
+    }
+
+    if (cached.status === "Unavailable") {
+      const passages = (cached.passages || [])
+        .map(
+          (p) => `<div class="fs-passage">
+            <div class="fs-passage-ref">${escapeHtml(p.chunk_id)}${p.page ? ` · p.${escapeHtml(String(p.page))}` : ""}</div>
+            <p>${escapeHtml(p.text)}</p></div>`
+        )
+        .join("");
+      body.innerHTML = `
+        <div class="fs-status fs-status-busy">AI busy</div>
+        <p class="fs-explanation">${escapeHtml(cached.explanation || "")}</p>
+        ${passages ? `<div class="fs-passages"><p class="fs-passages-label">From the HEC documents:</p>${passages}</div>` : ""}
+      `;
       return;
     }
 
@@ -490,7 +519,7 @@
   }
 
   async function fetchExplain(infos, lang) {
-    const toFetch = infos.filter((info) => !resultCache.has(cacheKey(info.label, info.section, lang)));
+    const toFetch = infos.filter((info) => !getResult(info, lang));
     if (toFetch.length === 0) return;
 
     const response = await sendToBackground({
@@ -504,15 +533,17 @@
     if (response.ok) {
       (response.data.results || []).forEach((result, i) => {
         const info = toFetch[i];
+        if (result.status === "Unavailable") result._expires = Date.now() + (result.retry_after_s || 30) * 1000;
         resultCache.set(cacheKey(info.label, info.section, lang), result);
       });
     } else {
       console.warn("[FormSaathi] /explain request failed; is the backend running?", response.error);
       toFetch.forEach((info) => {
         resultCache.set(cacheKey(info.label, info.section, lang), {
-          status: "Not documented",
-          explanation: "FormSaathi could not reach the backend. Start it and refresh the page.",
+          status: "Unavailable",
+          explanation: "FormSaathi could not reach the backend. Check that it is running; this retries when you focus the field again.",
           citations: [],
+          _expires: Date.now() + 15000,
         });
       });
     }
