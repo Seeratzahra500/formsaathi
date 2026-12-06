@@ -10,7 +10,7 @@ s="$out/stage"
 echo "Checking inputs..."
 missing=0
 for f in docs/EVALUATION_REPORT.md docs/PRD.md docs/API.md docs/USER_GUIDE.md docs/ARCHITECTURE.md docs/AI_CARD.md \
-         docs/AI_TOOL_DECLARATION.md README.md pitch/FormSaathi_Investor_Pitch.pptx paper/main.tex paper/refs.bib; do
+         docs/AI_TOOL_DECLARATION.md README.md pitch/FormSaathi_Investor_Pitch.pptx paper/overleaf/main.tex paper/overleaf/refs.bib; do
   [ -f "$f" ] || { echo "  MISSING: $f"; missing=1; }
 done
 [ "$missing" = 0 ] || { echo "Fix the missing files above first." >&2; exit 1; }
@@ -19,7 +19,7 @@ grep -q "TEAM TO CONFIRM" docs/AI_TOOL_DECLARATION.md && echo "  WARNING: docs/A
 grep -q "Replace this line" README.md && echo "  WARNING: README.md still asks you to add the live link."
 
 mkdir -p "$s/paper" "$s/docs" "$s/pitch" "$s/evaluation" "$s/rules"
-cp -r paper/main.tex paper/refs.bib paper/tables_generated.tex paper/figures paper/README.md "$s/paper/"
+cp -r paper/overleaf paper/README.md "$s/paper/"
 [ -f paper/main.pdf ] && cp paper/main.pdf "$s/paper/" && cp paper/main.pdf "$s/FormSaathi_paper.pdf"
 [ -f paper/main.zip ] && cp paper/main.zip "$s/FormSaathi_paper_latex_source.zip" || echo "  WARNING: paper/main.zip (Overleaf: File, Download as, Source) is missing."
 cp docs/*.md docs/openapi.json "$s/docs/"

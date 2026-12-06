@@ -1,4 +1,4 @@
-"""Write paper/tables_generated.tex from the committed result files, so every number in the paper's tables is traceable.
+"""Write paper/overleaf/tables_generated.tex from the committed result files, so every number in the paper's tables is traceable.
 
     python3 paper/make_tables.py
 """
@@ -44,5 +44,5 @@ out.append("\\newcommand{\\tabPerf}{\\begin{tabular}{lccc}\\toprule Request type
            "\\bottomrule\\end{tabular}}")
 out.append(f"\\newcommand{{\\costMean}}{{{perf['cost_per_llm_request_usd']['mean'] * 100:.2f}}}  % US cents per LLM-backed request")
 out.append(f"\\newcommand{{\\perfRequests}}{{{perf['requests']}}}")
-(ROOT / "paper/tables_generated.tex").write_text("\n".join(out) + "\n", encoding="utf-8")
-print("[ok] wrote paper/tables_generated.tex")
+(ROOT / "paper/overleaf/tables_generated.tex").write_text("\n".join(out) + "\n", encoding="utf-8")
+print("[ok] wrote paper/overleaf/tables_generated.tex")
