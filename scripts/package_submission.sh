@@ -21,6 +21,7 @@ grep -q "Replace this line" README.md && echo "  WARNING: README.md still asks y
 mkdir -p "$s/paper" "$s/docs" "$s/pitch" "$s/evaluation" "$s/rules"
 cp -r paper/main.tex paper/refs.bib paper/tables_generated.tex paper/figures paper/README.md "$s/paper/"
 [ -f paper/main.pdf ] && cp paper/main.pdf "$s/paper/" && cp paper/main.pdf "$s/FormSaathi_paper.pdf"
+[ -f paper/FormSaathi_paper_source.zip ] && cp paper/FormSaathi_paper_source.zip "$s/FormSaathi_paper_latex_source.zip" || echo "  WARNING: paper/FormSaathi_paper_source.zip (Overleaf: File, Download as, Source) is missing."
 cp docs/*.md docs/openapi.json "$s/docs/"
 cp README.md CONTRACT.md "$s/"
 cp pitch/FormSaathi_Investor_Pitch.pptx "$s/pitch/"
