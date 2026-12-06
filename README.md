@@ -1,10 +1,50 @@
 # FormSaathi
 
-Assignment 3 (AI-4009 Generative AI, FAST-NUCES). Pure Product track.
+AI-4009 Generative AI, FAST-NUCES. Pure Product track. Team: Masooma Ali (23i-0623),
+Seerat E Zahra (23i-0640), Huma Taj (23i-0743).
 
 FormSaathi helps applicants fill in the HEC Degree Attestation form. A browser
 extension reads field labels on the live form and shows an explanation, status
-and citation for the focused field. It never fills in or submits the form.
+and citation for the focused field, in English or Urdu. It never fills in or submits
+the form and never reads what you type.
+
+## Quick start
+
+```bash
+cp .env.example .env              # fill in DATABASE_URL and GEMINI_API_KEY (never commit .env)
+docker compose up --build         # backend http://localhost:8000/docs, companion http://localhost:8080/companion/
+./scripts/demo.sh                 # same, plus a public HTTPS URL for the backend (Cloudflare tunnel)
+docker compose run --rm backend pytest -q   # 16 backend tests against the real DB and Gemini
+```
+Load the extension from `extension/` (`chrome://extensions` → Developer mode → Load unpacked) and set its backend
+URL in the options page. Full instructions and the deployment runbook: [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md).
+
+**Deployed product:** there is no always-on host. The backend is exposed with `./scripts/demo.sh`, which prints a public
+`https://….trycloudflare.com` URL while the host machine runs; the URL changes on every start. [Replace this line with
+the live link before submission.] Repository: https://github.com/Seeratzahra500/formsaathi
+
+## Documentation
+
+| Document | What it is |
+|---|---|
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Diagram, components, data model, AI vs deterministic parts |
+| [`docs/AI_CARD.md`](docs/AI_CARD.md) | Per AI component: models, data, results, limits, risks, safeguards |
+| [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md) | Product evaluation report (tests, AI evaluation, performance, safety) |
+| [`docs/PRD.md`](docs/PRD.md) | Product requirements and acceptance criteria |
+| [`docs/API.md`](docs/API.md), [`docs/openapi.json`](docs/openapi.json), [`CONTRACT.md`](CONTRACT.md) | API documentation |
+| [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) | User guide and deployment runbook |
+| [`docs/AI_TOOL_DECLARATION.md`](docs/AI_TOOL_DECLARATION.md) | AI tool declaration |
+| [`evaluation/human_eval/RESULTS.md`](evaluation/human_eval/RESULTS.md) | Human evaluation: protocol, ratings, agreement |
+| [`evaluation/error_analysis.md`](evaluation/error_analysis.md) | Error analysis |
+
+## Current status (Assignment 4)
+
+Done: ingestion, retrieval, RAG explanation writer, FastAPI backend, Chrome extension, companion site, rule compiler,
+label matcher; Docker and Compose; GitHub Actions CI; version-keyed cache; request logging with model and prompt
+versions; "AI busy" fallback that shows the HEC text; human evaluation (two raters, 40 items); performance report.
+Known gaps: the label matcher is weak (62%); label variants such as `Father's Name` can return "Not documented"; the
+"Partly" status is unreliable; the rules and checklist are served by the API but not shown in the extension; the
+public URL needs a running host machine; test sets are below the 100-example guideline (see the evaluation report).
 
 ## Layout
 
@@ -12,12 +52,13 @@ and citation for the focused field. It never fills in or submits the form.
 |---|---|---|
 | `ingestion/` | Source download, hashing, PDF extraction, chunking, embeddings into pgvector | Seerat |
 | `backend/` | FastAPI service: `/explain`, `/rules/{portal}`, cache, logging, email | Huma |
-| `extension/` | Chrome extension (Manifest V3, TypeScript): field detection, side panel, checks | Masooma |
+| `extension/` | Chrome extension (Manifest V3, plain JavaScript): field detection, side panel | Masooma |
 | `rules/` | Manual-to-rules compiler (offline) and approved rule files | Masooma |
-| `evaluation/` | Test sets, metric scripts, baselines, error analysis | All |
-| `companion/` | Next.js companion page (demo, rule approval, dashboard) | Huma |
+| `evaluation/` | Test sets, metric scripts, baselines, error analysis, human evaluation, performance report | All |
+| `docs/` | Architecture, AI card, PRD, API docs, user guide and runbook, evaluation report, tool declaration | All |
+| `companion/` | Static companion site (demo, results dashboard, field coverage, rules browser) | Huma |
 
-## Status
+## Status (Assignment 3 build log)
 
 - [x] Repository scaffold
 - [x] Source download and hashes (15 sources: the 4 original HEC pages, 10 section manuals in `manuals and docs/` — including the 100-page `Portal-Manual.pdf`, a full eServices walkthrough covering every form end-to-end, added after the other manuals and ingested alongside them — and the field-scan ground truth)
@@ -29,7 +70,7 @@ and citation for the focused field. It never fills in or submits the form.
 - [x] Field records and coverage matrix (42 fields, `evaluation/field_records.json`; 64% supported, 12% partly, 24% not documented from current sources)
 - [x] Explanation writer (RAG answer generation with citations, Urdu, confidence gate) — `ingestion/explain.py`, Gemini (`gemini-3.1-flash-lite`)
 - [x] Explanation evaluation harness + results (74 questions, `evaluation/evaluate_explanations.py` — past the plan's 60+ target)
-- [x] FastAPI backend (`backend/`): `/explain`, `/rules`, `/checklist`, `/email-checklist`, `/match-field` — 11/11 tests passing against the live DB and Gemini key
+- [x] FastAPI backend (`backend/`): `/explain`, `/rules`, `/checklist`, `/email-checklist`, `/match-field` — 16/16 tests passing against the live DB and Gemini key
 - [x] Manual-to-rules compiler (`rules/`): 19 approved rules, 100% functional test pass rate
 - [x] Label-to-field matcher (`backend/app/matcher.py`): exact-match + `multilingual-e5-small` embedding similarity, no training; 62% accuracy / macro-F1 0.58 on a 50-label test set (`evaluation/matcher_test_set.json`) — see backend/README.md for the honest limitations
 - [x] Chrome extension (`extension/`): field detection, side panel — Personal Details tab verified against the live, authenticated HEC form (required-marker and section detection confirmed correct; a real radio-group bug found and fixed — see extension/README.md); other tabs still unverified
