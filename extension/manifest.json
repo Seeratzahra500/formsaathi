@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Explains HEC Degree Attestation form fields as you fill them in. Never fills in or submits the form.",
   "permissions": ["storage"],
-  "host_permissions": ["https://eservices.hec.gov.pk/*", "http://localhost:*/*", "http://127.0.0.1:*/*"],
+  "host_permissions": ["https://eservices.hec.gov.pk/*", "http://localhost:*/*", "http://127.0.0.1:*/*", "https://*.trycloudflare.com/*"],
   "background": {
     "service_worker": "background.js"
   },
