@@ -33,6 +33,9 @@ def ensure_schema(conn: psycopg.Connection) -> None:
         # Added after the table already existed in production, so a plain CREATE TABLE
         # IF NOT EXISTS above would never add it to existing rows/deployments.
         cur.execute("ALTER TABLE explain_cache ADD COLUMN IF NOT EXISTS ai_fallback JSONB")
+        # model + prompt version the row was generated with; rows from any other version are
+        # treated as misses, so a prompt/model change refreshes stale answers automatically.
+        cur.execute("ALTER TABLE explain_cache ADD COLUMN IF NOT EXISTS version TEXT")
         cur.execute(
             """
             CREATE TABLE IF NOT EXISTS explain_logs (
@@ -57,15 +60,17 @@ def ensure_schema(conn: psycopg.Connection) -> None:
     conn.commit()
 
 
-def get_cached(conn: psycopg.Connection, portal: str, field_label: str, lang: str) -> dict[str, Any] | None:
+def get_cached(
+    conn: psycopg.Connection, portal: str, field_label: str, lang: str, version: str
+) -> dict[str, Any] | None:
     with conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             """
             SELECT explanation, example, status, citations, ai_fallback
             FROM explain_cache
-            WHERE portal = %s AND field_label = %s AND lang = %s
+            WHERE portal = %s AND field_label = %s AND lang = %s AND version = %s
             """,
-            (portal, field_label, lang),
+            (portal, field_label, lang, version),
         )
         row = cur.fetchone()
     if row is None:
@@ -89,22 +94,24 @@ def put_cached(
     status: str,
     citations: list[str],
     ai_fallback: dict | None = None,
+    version: str | None = None,
 ) -> None:
     with conn.cursor() as cur:
         cur.execute(
             """
-            INSERT INTO explain_cache (portal, field_label, lang, explanation, example, status, citations, ai_fallback)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            INSERT INTO explain_cache (portal, field_label, lang, explanation, example, status, citations, ai_fallback, version)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT (portal, field_label, lang) DO UPDATE SET
                 explanation = EXCLUDED.explanation,
                 example = EXCLUDED.example,
                 status = EXCLUDED.status,
                 citations = EXCLUDED.citations,
                 ai_fallback = EXCLUDED.ai_fallback,
+                version = EXCLUDED.version,
                 created_at = now()
             """,
             (portal, field_label, lang, explanation, example, status, json.dumps(citations),
-             json.dumps(ai_fallback) if ai_fallback is not None else None),
+             json.dumps(ai_fallback) if ai_fallback is not None else None, version),
         )
     conn.commit()
 

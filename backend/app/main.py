@@ -62,11 +62,12 @@ def _get_conn():
 def explain(request: ExplainRequest) -> ExplainResponse:
     conn = _get_conn()
     versions = metrics.version_info()
+    cache_version = f"{versions['model']}:{versions['prompt_version']}"
     try:
         results: list[ExplainResult] = []
         for field in request.fields:
             start = time.perf_counter()
-            cached = cache.get_cached(conn, request.portal, field.label, request.lang)
+            cached = cache.get_cached(conn, request.portal, field.label, request.lang, cache_version)
             if cached is not None:
                 latency_ms = (time.perf_counter() - start) * 1000
                 results.append(
@@ -123,8 +124,11 @@ def explain(request: ExplainRequest) -> ExplainResponse:
 
             # explain_field always computes both languages in one call (see ingestion/explain.py);
             # cache both so a later request for the other language is a cache hit too.
-            cache.put_cached(conn, request.portal, field.label, "en", out["explanation"], out["example"], out["status"], out["citations"], out.get("ai_fallback"))
-            cache.put_cached(conn, request.portal, field.label, "ur", out.get("explanation_ur"), out.get("example_ur"), out["status"], out["citations"], out.get("ai_fallback"))
+            # "Not documented" is not cached: it is the answer most likely to be wrong or to go
+            # stale (a failed call, an older prompt), and re-deriving it is cheap.
+            if out["status"] != "Not documented":
+                cache.put_cached(conn, request.portal, field.label, "en", out["explanation"], out["example"], out["status"], out["citations"], out.get("ai_fallback"), cache_version)
+                cache.put_cached(conn, request.portal, field.label, "ur", out.get("explanation_ur"), out.get("example_ur"), out["status"], out["citations"], out.get("ai_fallback"), cache_version)
 
             if request.lang == "ur":
                 explanation, example = out.get("explanation_ur"), out.get("example_ur")
