@@ -43,7 +43,8 @@ jobs:
       - name: Build companion
         uses: docker/build-push-action@v6
         with:
-          context: ./companion
+          context: .
+          file: companion/Dockerfile
           push: false
 
   api-tests:

@@ -1,0 +1,48 @@
+name: Deploy
+
+# Publishes the companion site to GitHub Pages on every push to main.
+# Skips itself until the repo variable BACKEND_URL (public URL of the backend) exists and
+# Settings > Pages > Source is "GitHub Actions". The backend is run with scripts/demo.sh (Docker + tunnel).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy-companion:
+    name: Deploy companion site to GitHub Pages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      BACKEND_URL: ${{ vars.BACKEND_URL }}
+    steps:
+      - name: Check settings
+        id: gate
+        run: |
+          if [ -n "$BACKEND_URL" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "::notice::BACKEND_URL not set, skipping companion deploy"; fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+      - name: Point the site at the public backend
+        if: steps.gate.outputs.run == 'true'
+        run: echo "window.FS_BACKEND_URL = \"${BACKEND_URL%/}\";" > companion/config.js
+      - name: Assemble the site (it reads ../evaluation and ../rules)
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          mkdir site
+          cp -r companion evaluation rules site/
+          echo '<meta http-equiv="refresh" content="0; url=companion/">' > site/index.html
+      - uses: actions/configure-pages@v5
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.gate.outputs.run == 'true'
+        with:
+          path: site
+      - id: deployment
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/deploy-pages@v4

@@ -93,6 +93,24 @@ hallucination on a question the smaller set didn't cover, and a tendency to coll
 before/after, all 6 grouped causes, and planned fixes: `evaluation/error_analysis.md`.
 Full per-question results: `evaluation/explanation_results.json`.
 
+## Run with Docker
+
+Needs Docker and a `.env` (`cp .env.example .env`, then fill in `DATABASE_URL` and `GEMINI_API_KEY`).
+
+```bash
+docker compose up --build            # backend on :8000, companion site on :8080/companion/
+./scripts/demo.sh                    # same, plus a public HTTPS URL for the backend via a Cloudflare tunnel
+./scripts/demo.sh stop               # stop everything
+```
+
+API docs: `http://localhost:8000/docs`. The tunnel URL changes on every start, and it only
+works while the machine running it is on. Paste it into the extension's options page (backend URL).
+If the companion site is opened from a different origin (e.g. GitHub Pages), add that origin to
+`CORS_ORIGINS` in `.env`. Backend tests: `cd backend && pytest -v` (live DB and Gemini, needs the same `.env`).
+
+The companion site is published to GitHub Pages by `.github/workflows/deploy.yml` once the repo variable
+`BACKEND_URL` is set and Pages is switched to "GitHub Actions".
+
 ## Setup (ingestion)
 
 ```bash
