@@ -1,0 +1,19 @@
+# One command for the whole system:  docker compose up --build
+# Needs a .env at the repo root (copy .env.example). The database is external (Supabase).
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  companion:
+    build: ./companion
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped

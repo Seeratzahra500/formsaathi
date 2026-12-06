@@ -6,11 +6,13 @@ from the backend/ directory (with the ingestion venv active — see README.md).
 
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
 from . import cache, matcher, metrics
 from .checklist import get_checklist
@@ -40,6 +42,14 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 APPROVED_RULES_FILE = REPO_ROOT / "rules" / "approved_rules.json"
 
 app = FastAPI(title="FormSaathi backend")
+
+# The companion site is served from a different origin, so the browser needs CORS.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in os.environ.get("CORS_ORIGINS", "http://localhost:8080").split(",") if o.strip()],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 def _get_conn():
