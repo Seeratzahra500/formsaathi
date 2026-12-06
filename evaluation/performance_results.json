@@ -1,0 +1,60 @@
+{
+  "requests": 354,
+  "cache_hit_rate_pct": 51.4,
+  "latency_cache_hit": {
+    "n": 182,
+    "p50_ms": 369.6,
+    "p95_ms": 3003.1,
+    "mean_ms": 872.0,
+    "max_ms": 8184.7
+  },
+  "latency_cache_miss_answered": {
+    "n": 163,
+    "p50_ms": 2879.0,
+    "p95_ms": 11896.8,
+    "mean_ms": 4461.1,
+    "max_ms": 73804.4
+  },
+  "latency_all_requests": {
+    "n": 354,
+    "p50_ms": 1489.7,
+    "p95_ms": 8052.9,
+    "mean_ms": 2521.8,
+    "max_ms": 73804.4
+  },
+  "cost_per_llm_request_usd": {
+    "n": 143,
+    "mean": 0.000927,
+    "p95": 0.001359,
+    "total": 0.132619
+  },
+  "tokens_per_llm_request_mean": 2943.0,
+  "cost_per_request_all_usd": 0.000375,
+  "failure_rate_pct": 2.5,
+  "failures": {
+    "unavailable_ai_call_failed": 9,
+    "error_exception": 0
+  },
+  "answer_status_counts": {
+    "Not documented": 110,
+    "Partly": 29,
+    "Supported": 206,
+    "Unavailable": 9
+  },
+  "not_documented_rate_pct_uncached": 50.0,
+  "models": [
+    "gemini-3.1-flash-lite"
+  ],
+  "prompt_versions": [
+    "e0d9d0aa"
+  ],
+  "window": {
+    "first": "2026-12-06 14:45:52.815211+00:00",
+    "last": "2026-12-06 17:15:11.790844+00:00",
+    "filter": {
+      "since": "2026-12-06",
+      "only_versioned_rows": true
+    },
+    "note": "Development and pilot-test traffic, not production load."
+  }
+}
