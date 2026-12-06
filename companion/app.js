@@ -2,7 +2,7 @@
 // Serve from the REPOSITORY ROOT (not from companion/) so relative fetches below
 // reach ../evaluation, ../rules, etc. See companion/README.md for the exact command.
 
-const DEFAULT_BACKEND = localStorage.getItem("fs_backend_url") || "http://localhost:8000";
+const DEFAULT_BACKEND = localStorage.getItem("fs_backend_url") || window.FS_BACKEND_URL || "http://localhost:8000";
 const BACKEND_TIMEOUT_MS = 4000;
 
 let testSet = null;
