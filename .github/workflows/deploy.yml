@@ -1,42 +1,14 @@
 name: Deploy
 
-# Runs on every push to main. Each job skips itself until its settings exist, so this is safe to merge first.
-#   Backend  -> Hugging Face Space. Needs secret HF_TOKEN (write access) and variable HF_SPACE ("owner/space-name").
-#   Companion -> GitHub Pages.      Needs variable BACKEND_URL (public URL of the backend) and Pages set to "GitHub Actions".
+# Publishes the companion site to GitHub Pages on every push to main.
+# Skips itself until the repo variable BACKEND_URL (public URL of the backend) exists and
+# Settings > Pages > Source is "GitHub Actions". The backend is run with scripts/demo.sh (Docker + tunnel).
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
 jobs:
-  deploy-backend:
-    name: Deploy backend to Hugging Face Space
-    runs-on: ubuntu-latest
-    env:
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
-      HF_SPACE: ${{ vars.HF_SPACE }}
-    steps:
-      - name: Check settings
-        id: gate
-        run: |
-          if [ -n "$HF_TOKEN" ] && [ -n "$HF_SPACE" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "::notice::HF_TOKEN / HF_SPACE not set, skipping backend deploy"; fi
-      - uses: actions/checkout@v4
-        if: steps.gate.outputs.run == 'true'
-      - name: Push to Space
-        if: steps.gate.outputs.run == 'true'
-        run: |
-          stage=$(mktemp -d)
-          rsync -a --exclude '.git' --exclude 'Demo' --exclude 'manuals and docs' --exclude '*.pdf' --exclude '*.pptx' ./ "$stage"/
-          cp backend/Dockerfile "$stage/Dockerfile"
-          cp deploy/hf-space/README.md "$stage/README.md"
-          cd "$stage"
-          git init -q -b main
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Deploy ${GITHUB_SHA::7}"
-          git push --force "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" main
-
   deploy-companion:
     name: Deploy companion site to GitHub Pages
     runs-on: ubuntu-latest
