@@ -46,6 +46,8 @@ Figure~\ref{fig:arch} shows the architecture. A Manifest~V3 Chrome extension det
 \label{fig:arch}
 \end{figure*}
 
+\textbf{Deployment and operations.} The backend and the companion site are containers started by one \texttt{docker compose} command. A helper script adds a Cloudflare tunnel that prints a public HTTPS address for the backend; that address changes on every start and works only while the host machine runs, which we state as a limitation rather than present as production hosting. Configuration and secrets are environment variables only, a scan of the repository history found none committed, and GitHub Actions runs the rule-interpreter tests, the container builds and the backend tests against the live services on every change. The request log records, per request, whether the answer came from the cache, its status, latency, token counts, an approximate cost, the model, a hash of the prompts, the embedding model, and any error; the performance figures below are computed from it.
+
 \section{AI Components and Justification}\label{sec:ai}
 \textbf{Retrieval.} Labels and chunks are embedded with \texttt{multilingual-e5-small} (384 dimensions, used as released) and matched by cosine similarity. We compared keyword search, dense search and reciprocal rank fusion on 62 hand-labelled questions (Table~\ref{tab:ret}, Fig.~\ref{fig:ret}). Dense search won on every metric and is also the cheapest, so it is the primary method. The small model keeps the backend deployable on a single container.
 
@@ -83,6 +85,8 @@ Retrieval and the gate matter: without them the same model fabricates answers fo
 \small\tabMatcher
 \end{table}
 
+\textbf{Out-of-scope and noisy inputs.} The human-evaluation sample included inputs outside the form. A question about the weather was answered ``Not documented'', as intended. A question about paying the fee by credit card received a description of the portal's payment route; both raters judged that it did not answer the question. A typo (\emph{Midlde Name}) and an apostrophe variant (\emph{Father's Name}) both returned ``Not documented'' although the exact label \emph{Father Name} is answered, because labels are not normalised before retrieval. A lowercase variant (\emph{profile picture}) was answered correctly. Together with the injection results this shows that the system fails safe far more often than it fails wrong, but that its handling of near-miss labels is brittle.
+
 \textbf{Human evaluation.} Two raters outside the team independently scored 40 outputs (23 Supported, 5 Partly, 12 Not documented) for status, correctness, groundedness, clarity and Urdu quality. Mean groundedness was 1.86 of 2 for both raters, and correctness 1.79 and 1.93. Both flagged the same two answers as unsupported by their citations. Table~\ref{tab:human} gives agreement with Cohen's kappa \cite{cohen1960kappa}, read with the usual bands \cite{landis1977kappa}. Kappa is low for clarity and Urdu because one rater was consistently one point more generous; the raters never differ by more than one point. Perfect agreement on status is partly an artefact: both accepted all 12 ``Not documented'' answers, although the manuals mention some of those fields. We report this as a limitation.
 
 \begin{table}[t]
@@ -98,14 +102,37 @@ Retrieval and the gate matter: without them the same model fabricates answers fo
 \end{table}
 
 \section{Demonstration Scenario}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{panel.png}
+\caption{The side panel on the live HEC form (First Name, Urdu shown): status, explanation, example and source tag.}\label{fig:panel}
+\end{figure}
+
 An applicant signs in to the HEC portal with the extension installed and opens Personal Details. Focusing \emph{Profile Picture} shows ``Supported'': a formal photograph, PNG or JPG, at most 15 MB, with the manual passages it came from. The \emph{Urdu} button switches the text. For a field the manuals do not cover, the panel says ``Not documented'' and may show a separately labelled AI guess. We also show two failures that pilot testers found on the live portal.
 
 \emph{Failure 1: a stale answer.} The sign-in field \emph{CNIC/Passport/POC} showed ``Not documented'' although the manual describes it. Retrieval was correct (similarity 0.89); the answer was a week-old cache entry written by an earlier version. We now key the cache by model and prompt version and stopped caching ``Not documented''.
 
 \emph{Failure 2: a rate limit shown as a coverage gap.} Several documented fields (Father Name, Country, District, City) showed ``Not documented'' during a burst because the free-tier model quota (15 requests per minute) was exhausted and the pipeline treated the failed call as no answer. The panel now shows an ``AI busy'' state with the retrieved HEC passages verbatim and retries later.
 
+Table~\ref{tab:fail} lists the problems that pilot testers found on the live portal and the fix for each.
+
+\begin{table}[t]
+\centering\caption{Problems found in pilot use.}\label{tab:fail}
+\footnotesize
+\begin{tabular}{p{2.3cm}p{2.9cm}p{2.3cm}}
+\toprule Finding & Cause & Fix \\ \midrule
+Wrong ``Not documented'' on the sign-in CNIC field & Week-old cached answer served on every request & Cache keyed by model and prompt version \\
+``Not documented'' for four documented fields & Rate limit reported as a coverage gap & ``Unavailable'' state with the HEC text, retry \\
+Panel could not reach the backend & No extension permission for the tunnel domain & Host permission added \\
+Companion site empty or timing out & Missing data folders; 4 s timeout & Layout fixed; 45 s timeout \\
+\emph{Father's Name} and typos still miss & Labels not normalised & Open \\
+\bottomrule\end{tabular}
+\end{table}
+
 \section{Limitations and Ethics}
-Test sets are small; the matcher is weak; the ``Partly'' status is unreliable; label variants such as \emph{Father's Name} can still return ``Not documented''; generation depends on one hosted model and its quota; and the public endpoint is a tunnel to a team machine rather than an always-on service. The ``Not documented'' ratings need re-checking against the manuals. FormSaathi explains public guidance; it is not official advice. It never reads typed values or personal data, and stores only field labels and generated answers.
+\textbf{Threats to validity.} The matcher threshold was tuned on its own test set and the confidence gate was not calibrated on separate held-out data, so those figures are optimistic. Latency and cost come from development traffic and one free-tier key, not a load test. The ``Not documented'' verdicts in the human evaluation are the least verified: the sheet showed raters no cited text for those rows, and some of those fields are mentioned in the manuals. The sample has 40 items and two raters, so the agreement statistics have wide uncertainty.
+
+\textbf{Limitations.} Test sets are small; the matcher is weak; the ``Partly'' status is unreliable; label variants such as \emph{Father's Name} can still return ``Not documented''; generation depends on one hosted model and its quota; and the public endpoint is a tunnel to a team machine rather than an always-on service. The ``Not documented'' ratings need re-checking against the manuals. FormSaathi explains public guidance; it is not official advice. It never reads typed values or personal data, and stores only field labels and generated answers.
 
 \section{Conclusion}
 Constraining a generative model to retrieved, validated sources, refusing when evidence is weak, and being honest when the model is unavailable made a usable explainer for a bilingual government form. The pilot failures show that the hardest problems were not in the model but in caching and failure reporting. Next steps are label normalisation, a larger and independent test set, a second model provider, and showing the approved rules in the extension.
