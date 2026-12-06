@@ -174,3 +174,54 @@ def test_request_log_records_model_and_prompt_version():
     assert prompt_version and len(prompt_version) == 8
     assert embed_model == "intfloat/multilingual-e5-small"
     assert error is None
+
+
+def _db():
+    import os
+
+    import psycopg
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).resolve().parent.parent.parent / "ingestion" / ".env")
+    return psycopg.connect(os.environ["DATABASE_URL"])
+
+
+def test_cached_row_from_another_version_is_ignored():
+    """A row generated under a different model/prompt version must be a miss, not served."""
+    label = "What is the maximum size for the profile picture?"
+    with _db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM explain_cache WHERE portal = 'hec_attestation' AND field_label = %s", (label,))
+            cur.execute(
+                "INSERT INTO explain_cache (portal, field_label, lang, explanation, status, citations, version) "
+                "VALUES ('hec_attestation', %s, 'en', 'STALE ANSWER', 'Not documented', '[]'::jsonb, 'old-model:00000000')",
+                (label,),
+            )
+        conn.commit()
+    resp = client.post(
+        "/explain",
+        json={"portal": "hec_attestation", "lang": "en", "fields": [{"label": label, "section": "Personal Info"}]},
+    )
+    assert resp.status_code == 200
+    result = resp.json()["results"][0]
+    assert result["cached"] is False
+    assert result["explanation"] != "STALE ANSWER"
+    assert result["status"] == "Supported"
+
+
+def test_not_documented_answers_are_not_cached():
+    label = "zzq unrelated nonsense field 8841"
+    with _db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM explain_cache WHERE field_label = %s", (label,))
+        conn.commit()
+    resp = client.post(
+        "/explain",
+        json={"portal": "hec_attestation", "lang": "en", "fields": [{"label": label, "section": None}]},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["results"][0]["status"] == "Not documented"
+    with _db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT count(*) FROM explain_cache WHERE field_label = %s", (label,))
+            assert cur.fetchone()[0] == 0
