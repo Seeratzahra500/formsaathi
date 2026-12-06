@@ -76,7 +76,7 @@ Figure~\ref{fig:arch} shows the architecture. A Manifest~V3 Chrome extension det
 \small\tabExplain
 \end{table}
 
-Retrieval and the gate matter: without them the same model fabricates answers for one field in nine. Table~\ref{tab:match} shows the label matcher; embeddings help a lot but it is still wrong or unsure on about four labels in ten, so the extension does not rely on it. Rule drafts reach precision and recall of about 0.5 to 0.6 against a hand-written set, and few-shot prompting did not beat zero-shot, which is why a person approves every rule. All 12 prompt-injection attempts were handled: nine never passed the confidence gate, and three embedded in a real label produced grounded answers with no fabricated citation.
+Retrieval and the gate matter: without them the same model fabricates answers for one field in nine. Table~\ref{tab:match} shows the label matcher; embeddings help a lot but it is still wrong or unsure on about four labels in ten, so the extension does not rely on it. Rule drafts reach precision and recall of about 0.5 to 0.6 against a hand-written set, and few-shot prompting did not beat zero-shot, which is why a person approves every rule. All 12 prompt-injection attempts were handled: nine ended as ``Not documented'', and three embedded in a real field label produced grounded answers with no fabricated citation or compliance with the injected instruction.
 
 \begin{table}[t]
 \centering\caption{Label matcher, 50 labels.}\label{tab:match}
