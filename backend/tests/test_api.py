@@ -4,7 +4,10 @@ trips + an LLM call on a cache miss) — run with: pytest -s -v
 """
 
 import sys
+import uuid
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -13,6 +16,32 @@ from fastapi.testclient import TestClient
 from app.main import app
 
 client = TestClient(app)
+
+PROFILE_QUESTION = "What is the maximum size for the profile picture?"
+
+
+def _cleanup_label(label: str) -> None:
+    import os
+
+    import psycopg
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).resolve().parent.parent.parent / "ingestion" / ".env")
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM explain_cache WHERE field_label = %s", (label,))
+            cur.execute("DELETE FROM explain_logs WHERE field_label = %s", (label,))
+        conn.commit()
+
+
+@pytest.fixture
+def profile_label():
+    """A label no other test run uses. The tests share one real database, and CI can run two jobs at
+    once (a pull request and the push to main), so a shared label let one run's cache row appear in the
+    middle of the other's 'first request is a miss' assertion."""
+    label = f"{PROFILE_QUESTION} [{uuid.uuid4().hex[:8]}]"
+    yield label
+    _cleanup_label(label)
 
 
 def test_match_field_exact():
@@ -95,7 +124,7 @@ def test_explain_not_documented_field():
     assert result["citations"] == []
 
 
-def test_explain_supported_field_then_cache_hit():
+def test_explain_supported_field_then_cache_hit(profile_label):
     import os
 
     import psycopg
@@ -105,7 +134,7 @@ def test_explain_supported_field_then_cache_hit():
     payload = {
         "portal": "hec_attestation",
         "lang": "en",
-        "fields": [{"label": "What is the maximum size for the profile picture?", "section": "Personal Info"}],
+        "fields": [{"label": profile_label, "section": "Personal Info"}],
     }
     # explain_cache is a real, persistent Supabase table (not reset between test runs), so
     # clear this exact row first -- otherwise a prior run's cache entry makes "first" a hit too.
@@ -148,7 +177,7 @@ def test_explain_urdu_language():
     assert result["explanation"] is not None
 
 
-def test_request_log_records_model_and_prompt_version():
+def test_request_log_records_model_and_prompt_version(profile_label):
     """Rubric C6: every logged model call carries model, prompt and embedding-model versions."""
     import os
 
@@ -156,7 +185,7 @@ def test_request_log_records_model_and_prompt_version():
     from dotenv import load_dotenv
 
     load_dotenv(Path(__file__).resolve().parent.parent.parent / "ingestion" / ".env")
-    label = "What is the maximum size for the profile picture?"
+    label = profile_label
     resp = client.post(
         "/explain",
         json={"portal": "hec_attestation", "lang": "en", "fields": [{"label": label, "section": "Personal Info"}]},
@@ -186,9 +215,9 @@ def _db():
     return psycopg.connect(os.environ["DATABASE_URL"])
 
 
-def test_cached_row_from_another_version_is_ignored():
+def test_cached_row_from_another_version_is_ignored(profile_label):
     """A row generated under a different model/prompt version must be a miss, not served."""
-    label = "What is the maximum size for the profile picture?"
+    label = profile_label
     with _db() as conn:
         with conn.cursor() as cur:
             cur.execute("DELETE FROM explain_cache WHERE portal = 'hec_attestation' AND field_label = %s", (label,))
